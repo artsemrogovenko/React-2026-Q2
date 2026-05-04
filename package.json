@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://artsemrogovenko.github.io/React-2025-Q3",
+  "homepage": "https://artsemrogovenko.github.io/React-2026-Q2",
   "scripts": {
     "dev": "vite",
     "format:fix": "prettier --write .",
@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "prepare": "cd .. && npx husky",
+    "prepare": "npx husky",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
