@@ -2,13 +2,8 @@ import './App.css';
 import React from 'react';
 import { Controls } from './controls/Controls';
 import { Results } from './results/Results';
-import {
-  getCharacters,
-  type ApiResponse,
-  type Character,
-  type Info,
-} from 'rickmortyapi';
-import { getPrevQuery } from './api/utils';
+import { type ApiResponse, type Character, type Info } from 'rickmortyapi';
+import { getPrevQuery, requestCharacters } from './api/utils';
 
 type AppProps = Record<string, never>;
 
@@ -19,7 +14,6 @@ interface AppState {
   query: string;
   fall: boolean;
 }
-const SUCCESS = 200;
 
 class App extends React.Component<AppProps, AppState> {
   state: AppState = {
@@ -36,22 +30,7 @@ class App extends React.Component<AppProps, AppState> {
 
   async requestCharacter(query: string): Promise<void> {
     this.resetError();
-    try {
-      this.setState({ isLoading: true });
-      const characters = await getCharacters({ name: query.trim() });
-      if (characters.status !== SUCCESS) {
-        this.setState({ error: 'No characters found' });
-        return;
-      }
-      this.setState({ results: characters, error: null });
-    } catch (error) {
-      this.setState({
-        error: error instanceof Error ? error.message : 'Unknown error',
-        isLoading: false,
-      });
-    } finally {
-      this.setState({ query: query.trim(), isLoading: false });
-    }
+    await requestCharacters(query, this.setState.bind(this));
   }
 
   resetError() {
@@ -61,7 +40,7 @@ class App extends React.Component<AppProps, AppState> {
   render() {
     const { results, isLoading, error } = this.state;
     if (this.state.fall) {
-      throw new Error('На что я жмал?');
+      throw new Error('Return to home page?');
     }
     return (
       <div className="flex flex-col p-4 max-w-2xl mx-auto border-2 border-b-blue-900 gap-[20px]">
