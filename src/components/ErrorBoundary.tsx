@@ -35,6 +35,7 @@ export class ErrorBoundary extends React.Component<ErrorProps, ErrorState> {
         >
           {this.state.errorMessage}
           <button
+            data-testid="reset-error"
             onClick={this.resetError}
             className="ml-2 px-2 py-1 bg-red-100 hover:bg-red-200 rounded"
           >
