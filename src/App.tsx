@@ -1,69 +1,41 @@
 import './App.css';
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { Controls } from './controls/Controls';
 import { Results } from './results/Results';
-import { type ApiResponse, type Character, type Info } from 'rickmortyapi';
-import { getPrevQuery, requestCharacters } from './api/utils';
+import { testError } from './constants';
+import { AppTitle } from './components/AppTitle';
+import { ErrorButton } from './components/ErrorButton';
+import { getPrevQuery, useRequestCharacter } from './api/utils';
 
-type AppProps = Record<string, never>;
+function App() {
+  const [fall, setFall] = useState<boolean>(false);
+  const { results, isLoading, error, requestCharacter } = useRequestCharacter();
 
-interface AppState {
-  results: ApiResponse<Info<Character[]>> | null;
-  isLoading: boolean;
-  error: string | null;
-  query: string;
-  fall: boolean;
-}
+  useEffect(() => {
+    requestCharacter(getPrevQuery());
+  }, [requestCharacter]);
 
-class App extends React.Component<AppProps, AppState> {
-  state: AppState = {
-    results: null,
-    isLoading: false,
-    error: null,
-    query: '',
-    fall: false,
+  const throwError = () => setFall(true);
+  const resetError = () => setFall(false);
+  const handleSubmit = async (query: string): Promise<void> => {
+    resetError();
+    await requestCharacter(query);
   };
 
-  async componentDidMount() {
-    await this.requestCharacter(getPrevQuery().trim());
-  }
+  if (fall) testError();
 
-  async requestCharacter(query: string): Promise<void> {
-    this.resetError();
-    await requestCharacters(query, this.setState.bind(this));
-  }
-
-  resetError() {
-    this.setState({ error: null });
-  }
-
-  render() {
-    const { results, isLoading, error } = this.state;
-    if (this.state.fall) {
-      throw new Error('Return to home page?');
-    }
-    return (
-      <div className="flex flex-col p-4 max-w-2xl mx-auto border-2 border-b-blue-900 gap-[20px]">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">
-          Rick and Morty App
-        </h2>
-        <Controls onSubmit={this.requestCharacter.bind(this)} />
-        <Results
-          data={results && results.data}
-          error={error}
-          loading={isLoading}
-        />
-        <button
-          onClick={() => {
-            this.setState({ fall: true });
-          }}
-          className="mt-4 px-4 py-2 rounded"
-        >
-          Error Button
-        </button>
-      </div>
-    );
-  }
+  return (
+    <div className="flex flex-col p-4 max-w-2xl mx-auto border-2 border-b-blue-900 gap-[20px]">
+      <AppTitle />
+      <Controls onSubmit={handleSubmit} />
+      <Results
+        data={results && results.data}
+        error={error}
+        loading={isLoading}
+      />
+      <ErrorButton onClick={throwError} />
+    </div>
+  );
 }
 
 export default App;
