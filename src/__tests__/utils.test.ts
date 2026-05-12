@@ -8,17 +8,17 @@ describe('localStorage utils', () => {
     localStorage.clear();
   });
 
-  it('изначально истории запросов нет', () => {
+  it('initially there is no request history', () => {
     expect(getPrevQuery()).toBe('');
     expect(localStorage.getItem).toHaveBeenCalledWith('previous');
   });
 
-  it('проверка успешного сохранения запроса', () => {
+  it('checking whether the request was successfully saved', () => {
     localStorage.setItem('previous', 'Rick');
     expect(getPrevQuery()).toBe('Rick');
   });
 
-  it('старое значение успешно перезаписано', () => {
+  it('old value successfully overwritten', () => {
     setSearchQuery('Dark');
     expect(localStorage.setItem).toHaveBeenCalledWith('previous', 'Dark');
     expect(localStorage.getItem('previous')).toBe('Dark');
@@ -36,7 +36,7 @@ describe('requestCharacters', () => {
     vi.restoreAllMocks();
   });
 
-  it('успешное получение', async () => {
+  it('successful receipt', async () => {
     const mockData = {
       results: [{ id: 1, name: 'Rick Sanchez' }],
     };
@@ -73,7 +73,7 @@ describe('requestCharacters', () => {
     });
   });
 
-  it('персонаж не обнаружен', async () => {
+  it('character not found', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 404,
@@ -95,7 +95,7 @@ describe('requestCharacters', () => {
     });
   });
 
-  it('ошибка сервера', async () => {
+  it('server error', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 500,
@@ -114,7 +114,7 @@ describe('requestCharacters', () => {
     });
   });
 
-  it('ошибка подключения к сети', async () => {
+  it('network connection error', async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('Failed to fetch'));
 
     await requestCharacters('Beth', setState);
@@ -128,7 +128,7 @@ describe('requestCharacters', () => {
     });
   });
 
-  it('удалить пробелы перед запросом и сохранить состояние', async () => {
+  it('remove spaces before the request and save the state', async () => {
     const mockData = { results: [] };
 
     global.fetch = vi.fn().mockResolvedValue({

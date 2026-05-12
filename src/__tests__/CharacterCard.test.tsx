@@ -7,7 +7,7 @@ import '@testing-library/jest-dom/vitest';
 
 const characterData: Character = charactersResponse.results?.pop() as Character;
 
-test('Отображение имени и описания персонажа', async () => {
+test('Display the name and description of the character', () => {
   render(<CharacterCard character={characterData} />);
 
   const characterName = screen.getByText(/Ants in my Eyes Johnson/i);

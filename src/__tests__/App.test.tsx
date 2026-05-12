@@ -17,7 +17,7 @@ vi.mocked(getPrevQuery).mockReturnValue('gobo');
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
 describe('App mocking', () => {
-  describe('App инициализация', () => {
+  describe('App initialization', () => {
     const errorMessage = 'Bad request - There is nothing here "gobo"';
 
     beforeEach(async () => {
@@ -36,7 +36,7 @@ describe('App mocking', () => {
       });
     });
 
-    test('Рендер поиска, результатов, тестовой кнопки', () => {
+    test('Render search, results, test button', () => {
       const search = screen.getByTestId('character-search-form');
       const results = screen.getByTestId('search-results');
       const testButton = screen.getByRole('button', { name: /Error Button/i });
@@ -45,7 +45,7 @@ describe('App mocking', () => {
       expect(testButton).toBeInTheDocument();
     });
 
-    test('Сообщение о отсутствии персонажа', async () => {
+    test('Character missing message', async () => {
       await act(async () => {
         render(<App />);
       });
@@ -57,16 +57,16 @@ describe('App mocking', () => {
       });
     });
 
-    test('Запрос при монтировании', () => {
+    test('Query on mounting', () => {
       expect(requestCharacters).toHaveBeenCalledWith('gobo', expect.anything());
     });
 
-    test('Отображается ошибка после монтирования', () => {
+    test('Error displayed after mounting', () => {
       expect(screen.getByText(errorMessage)).toBeInTheDocument();
     });
   });
 
-  describe('App взаимодействие', () => {
+  describe('App interaction', () => {
     beforeEach(async () => {
       vi.clearAllMocks();
       vi.mocked(getPrevQuery).mockReturnValue('');
@@ -96,7 +96,7 @@ describe('App mocking', () => {
       });
     });
 
-    test('Проверка имитации ошибки', async () => {
+    test('Checking the simulated error', async () => {
       const testBtn = screen.getByText('Error Button');
       await userEvent.click(testBtn);
 
@@ -109,7 +109,7 @@ describe('App mocking', () => {
     });
   });
 
-  test('Отрисовать данные при успешном запросе', async () => {
+  test('Render data on successful request', async () => {
     vi.mocked(getPrevQuery).mockReturnValue('');
     vi.mocked(requestCharacters).mockImplementation(async (query, setState) => {
       setState({ isLoading: true });
