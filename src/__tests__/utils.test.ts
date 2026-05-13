@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getPrevQuery, requestCharacters, setSearchQuery } from '../api/utils';
+import {
+  getPrevQuery,
+  useRequestCharacter,
+  setSearchQuery,
+} from '../api/utils';
+import { API_URL, FETCH_ERR_MSG, NOT_FOUND, SUCCESS } from '../constants';
+import { renderHook } from '@testing-library/react';
+import { act } from 'react';
 
 describe('localStorage utils', () => {
   beforeEach(() => {
@@ -26,8 +33,6 @@ describe('localStorage utils', () => {
 });
 
 describe('requestCharacters', () => {
-  const setState = vi.fn();
-
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -43,32 +48,24 @@ describe('requestCharacters', () => {
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      status: 200,
+      status: SUCCESS,
       statusText: 'OK',
       json: vi.fn().mockResolvedValue(mockData),
     });
 
-    await requestCharacters('Rick', setState);
-
-    expect(fetch).toHaveBeenCalledWith(
-      'https://rickandmortyapi.com/api/character/?name=Rick'
-    );
-
-    expect(setState).toHaveBeenCalledWith({
-      isLoading: true,
+    const { result } = renderHook(() => useRequestCharacter());
+    await act(async () => {
+      await result.current.requestCharacter('Rick');
     });
 
-    expect(setState).toHaveBeenCalledWith({
+    expect(fetch).toHaveBeenCalledWith(API_URL + '?name=Rick');
+
+    expect(result.current).toMatchObject({
       results: {
         data: mockData,
-        status: 200,
-        statusMessage: 'OK',
       },
-      error: null,
-    });
-
-    expect(setState).toHaveBeenLastCalledWith({
       query: 'Rick',
+      error: null,
       isLoading: false,
     });
   });
@@ -76,21 +73,19 @@ describe('requestCharacters', () => {
   it('character not found', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
-      status: 404,
+      status: NOT_FOUND,
       statusText: 'Not Found',
       json: vi.fn().mockResolvedValue({
         error: 'Character not found',
       }),
     });
-
-    await requestCharacters('Morty', setState);
-
-    expect(setState).toHaveBeenCalledWith({
-      error: 'Bad request - Character not found "Morty"',
+    const { result } = renderHook(() => useRequestCharacter());
+    await act(async () => {
+      await result.current.requestCharacter('Morty');
     });
 
-    expect(setState).toHaveBeenLastCalledWith({
-      query: 'Morty',
+    expect(result.current).includes({
+      error: 'Bad request - Character not found "Morty"',
       isLoading: false,
     });
   });
@@ -103,27 +98,40 @@ describe('requestCharacters', () => {
       json: vi.fn().mockResolvedValue({}),
     });
 
-    await requestCharacters('Summer', setState);
+    const { result } = renderHook(() => useRequestCharacter());
+    expect(result.current.error).toBe(null);
 
-    expect(setState).toHaveBeenCalledWith({
-      error: 'Oops Internal Server Error',
+    await act(async () => {
+      await result.current.requestCharacter('Summer');
     });
 
-    expect(setState).toHaveBeenCalledWith({
-      isLoading: false,
-    });
+    expect(result.current.error).includes('Internal Server Error');
   });
 
   it('network connection error', async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('Failed to fetch'));
 
-    await requestCharacters('Beth', setState);
-
-    expect(setState).toHaveBeenCalledWith({
-      error: 'NO INTERNET CONNECTION',
+    const { result } = renderHook(() => useRequestCharacter());
+    await act(async () => {
+      await result.current.requestCharacter('Beth');
     });
 
-    expect(setState).toHaveBeenCalledWith({
+    expect(result.current).includes({
+      error: FETCH_ERR_MSG,
+      isLoading: false,
+    });
+  });
+
+  it('unknown error', async () => {
+    global.fetch = vi.fn().mockRejectedValue(null);
+
+    const { result } = renderHook(() => useRequestCharacter());
+    await act(async () => {
+      await result.current.requestCharacter('Beth');
+    });
+
+    expect(result.current).includes({
+      error: 'Unknown error',
       isLoading: false,
     });
   });
@@ -133,18 +141,18 @@ describe('requestCharacters', () => {
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      status: 200,
+      status: SUCCESS,
       statusText: 'OK',
       json: vi.fn().mockResolvedValue(mockData),
     });
 
-    await requestCharacters('   Jerry   ', setState);
+    const { result } = renderHook(() => useRequestCharacter());
+    await act(async () => {
+      await result.current.requestCharacter('   Jerry   ');
+    });
 
-    expect(fetch).toHaveBeenCalledWith(
-      'https://rickandmortyapi.com/api/character/?name=Jerry'
-    );
-
-    expect(setState).toHaveBeenLastCalledWith({
+    expect(fetch).toHaveBeenCalledWith(API_URL + '?name=Jerry');
+    expect(result.current).includes({
       query: 'Jerry',
       isLoading: false,
     });

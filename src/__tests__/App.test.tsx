@@ -2,21 +2,31 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, vi } from 'vitest';
 import '@testing-library/jest-dom';
 import App from '../App';
-import { getPrevQuery, requestCharacters } from '../api/utils';
+import { getPrevQuery, useRequestCharacter } from '../api/utils';
 import { charactersResponse } from './__mock__/charactersData';
 import userEvent from '@testing-library/user-event';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { SUCCESS } from '../constants';
 
 vi.mock('../api/utils', () => ({
   getPrevQuery: vi.fn(),
   setSearchQuery: vi.fn(),
-  requestCharacters: vi.fn(),
+  useRequestCharacter: vi.fn(),
 }));
 
 vi.mocked(getPrevQuery).mockReturnValue('gobo');
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
 describe('App mocking', () => {
+  const mockRequestCharacter = vi.fn();
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+  });
+  afterAll(async () => {
+    vi.resetAllMocks();
+  });
+
   describe('App initialization', () => {
     const errorMessage = 'Bad request - There is nothing here "gobo"';
 
@@ -24,11 +34,13 @@ describe('App mocking', () => {
       vi.clearAllMocks();
       vi.mocked(getPrevQuery).mockReturnValue('gobo');
 
-      vi.mocked(requestCharacters).mockImplementation(async (_, setState) => {
-        setState({
+      vi.mocked(useRequestCharacter).mockImplementation(() => {
+        return {
           error: errorMessage,
           isLoading: false,
-        });
+          requestCharacter: mockRequestCharacter,
+          results: null,
+        };
       });
 
       await act(async () => {
@@ -46,10 +58,6 @@ describe('App mocking', () => {
     });
 
     test('Character missing message', async () => {
-      await act(async () => {
-        render(<App />);
-      });
-
       await waitFor(() => {
         expect(screen.queryAllByText(errorMessage).length).greaterThanOrEqual(
           1
@@ -58,7 +66,7 @@ describe('App mocking', () => {
     });
 
     test('Query on mounting', () => {
-      expect(requestCharacters).toHaveBeenCalledWith('gobo', expect.anything());
+      expect(mockRequestCharacter).toHaveBeenCalledWith('gobo');
     });
 
     test('Error displayed after mounting', () => {
@@ -66,26 +74,24 @@ describe('App mocking', () => {
     });
   });
 
-  describe('App interaction', () => {
+  describe('App interaction', async () => {
     beforeEach(async () => {
       vi.clearAllMocks();
       vi.mocked(getPrevQuery).mockReturnValue('');
 
-      vi.mocked(requestCharacters).mockImplementation(
-        async (query, setState) => {
-          setState({ isLoading: true });
-          setState({
-            results: {
-              data: charactersResponse,
-              status: 200,
-              statusMessage: 'OK',
-            },
-            error: null,
-            isLoading: false,
-            query: query,
-          });
-        }
-      );
+      vi.mocked(useRequestCharacter).mockImplementation(() => {
+        return {
+          results: {
+            data: charactersResponse,
+            status: SUCCESS,
+            statusMessage: 'OK',
+          },
+          error: null,
+          isLoading: false,
+          query: '',
+          requestCharacter: mockRequestCharacter,
+        };
+      });
 
       await act(async () => {
         render(
@@ -99,35 +105,31 @@ describe('App mocking', () => {
     test('Checking the simulated error', async () => {
       const testBtn = screen.getByText('Error Button');
       await userEvent.click(testBtn);
+      expect(testBtn).not.toBeInTheDocument();
 
-      await waitFor(async () => {
-        const resetError = screen.getByTestId('reset-error');
-        expect(resetError).toBeInTheDocument();
-        await userEvent.click(resetError);
-        expect(screen.queryByTestId('reset-error')).not.toBeInTheDocument();
-      });
-    });
-  });
+      const resetError = screen.getByTestId('reset-error');
+      expect(resetError).toBeInTheDocument();
 
-  test('Render data on successful request', async () => {
-    vi.mocked(getPrevQuery).mockReturnValue('');
-    vi.mocked(requestCharacters).mockImplementation(async (query, setState) => {
-      setState({ isLoading: true });
-      setState({
-        results: {
-          data: charactersResponse,
-          status: 200,
-          statusMessage: 'OK',
-        },
-        error: null,
-        isLoading: false,
-        query: query,
-      });
+      await userEvent.click(resetError);
+      expect(resetError).not.toBeInTheDocument();
     });
-    const countCards = Number(charactersResponse.results?.length).valueOf();
-    await act(async () => {
-      render(<App />);
+
+    test('Update query by input search', async () => {
+      const searchValue = 'test-value';
+      const input = screen.getByTestId('character-search-input');
+      expect(input).toHaveValue('');
+
+      await userEvent.type(input, searchValue);
+      await userEvent.keyboard('[Enter]');
+
+      expect(input).toHaveValue(searchValue);
+      expect(mockRequestCharacter).toHaveBeenCalledWith(searchValue);
     });
-    expect(screen.getAllByTestId('character-card').length).toBe(countCards);
+
+    test('Render data on successful request', async () => {
+      const countCards = Number(charactersResponse.results?.length).valueOf();
+
+      expect(screen.getAllByTestId('character-card').length).toBe(countCards);
+    });
   });
 });

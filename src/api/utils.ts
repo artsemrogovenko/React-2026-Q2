@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FETCH_ERR_MSG } from '../constants';
+import { API_URL, FETCH_ERR_MSG } from '../constants';
 import type { AppStateType } from '../app-types';
 
 export const getPrevQuery = (): string => {
@@ -24,9 +24,7 @@ export function useRequestCharacter() {
       isLoading: true,
     }));
     try {
-      await fetch(
-        `https://rickandmortyapi.com/api/character/?name=${query.trim()}`
-      ).then(async (res) => {
+      await fetch(API_URL + `?name=${query.trim()}`).then(async (res) => {
         const value = await res.json();
         if (!res.ok) {
           if (value.error) {

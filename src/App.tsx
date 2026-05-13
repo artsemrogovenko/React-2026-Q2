@@ -16,9 +16,7 @@ function App() {
   }, [requestCharacter]);
 
   const throwError = () => setFall(true);
-  const resetError = () => setFall(false);
   const handleSubmit = async (query: string): Promise<void> => {
-    resetError();
     await requestCharacter(query);
   };
 
