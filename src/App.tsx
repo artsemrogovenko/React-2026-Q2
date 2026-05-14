@@ -9,15 +9,20 @@ import { getPrevQuery, useRequestCharacter } from './api/utils';
 
 function App() {
   const [fall, setFall] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>(getPrevQuery());
   const { results, isLoading, error, requestCharacter } = useRequestCharacter();
 
   useEffect(() => {
     requestCharacter(getPrevQuery());
   }, [requestCharacter]);
 
+  useEffect(() => {
+    requestCharacter(searchQuery);
+  }, [searchQuery, requestCharacter]);
+
   const throwError = () => setFall(true);
-  const handleSubmit = async (query: string): Promise<void> => {
-    await requestCharacter(query);
+  const handleSubmit = (query: string) => {
+    setSearchQuery(query.trim());
   };
 
   if (fall) testError();
