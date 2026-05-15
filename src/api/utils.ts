@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { API_URL, FETCH_ERR_MSG } from '../constants';
-import type { AppStateType } from '../app-types';
+import type { AppStateType, CharacterEpisode } from '../app-types';
+import { getCharacter, type Character } from 'rickmortyapi';
 
 export const getPrevQuery = (): string => {
   const stored = localStorage.getItem('previous');
@@ -63,4 +64,37 @@ export function useRequestCharacter() {
     }
   }, []);
   return { ...state, requestCharacter };
+}
+
+export function stopEvent<T extends Event | React.SyntheticEvent>(event: T): T {
+  event.preventDefault();
+  event.stopPropagation();
+  return event;
+}
+
+export const getCharacterDetails = async (
+  id: number
+): Promise<Character | undefined> => {
+  const result = await getCharacter(id);
+  return result.data;
+};
+
+export function ejectEpisodesIds(data: string[]): number[] {
+  return [...data].map((episodeUrl) => {
+    const indexSlash = episodeUrl.lastIndexOf('/');
+    return Number(episodeUrl.slice(indexSlash + 1));
+  });
+}
+
+export function showEpisodesNames(
+  data: CharacterEpisode | CharacterEpisode[]
+): string {
+  if (Array.isArray(data)) {
+    return [...data]
+      .map((n) => {
+        return n.name;
+      })
+      .join(', ');
+  }
+  return data.name;
 }
