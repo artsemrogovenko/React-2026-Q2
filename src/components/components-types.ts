@@ -24,6 +24,8 @@ export type MyButtonProps = {
   isDisabled?: boolean;
   isVisible?: boolean;
   style?: string;
+  className?: string;
+  'data-testid'?: string;
 };
 
 export type ToHomepageProps = {

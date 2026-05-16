@@ -1,4 +1,4 @@
-import type { Episode } from 'rickmortyapi';
+import type { Character, Episode } from 'rickmortyapi';
 
 export type AppStateType<T> = {
   results: T | null;
@@ -26,4 +26,22 @@ export type RequestType<T> = {
   data: T | null;
   status: number;
   statusMessage: string;
+};
+
+export type CalculatedPages = {
+  pageNext: number | null;
+  pagePrev: number | null;
+};
+
+export type AppContextType = {
+  currentPage: number;
+  character: Character | undefined;
+  pages: CalculatedPages;
+  updateCurrentPage: (value: number) => void;
+  updateCharacter: (value: Character | undefined) => void;
+  closeDetails: () => void;
+  updatePages: (value: CalculatedPages) => void;
+  resetUrl: () => void;
+  query: string;
+  updateQuery: (value: string) => void;
 };

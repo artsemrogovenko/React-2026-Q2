@@ -1,4 +1,5 @@
 import { AppTitle } from './AppTitle';
+import { NavLink } from 'react-router';
 
 export function Header() {
   return (
@@ -7,6 +8,9 @@ export function Header() {
       data-testid="header"
     >
       <AppTitle />
+      <NavLink to="/about" className="uppercase text-2xl  ">
+        about
+      </NavLink>
     </div>
   );
 }

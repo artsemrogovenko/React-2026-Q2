@@ -1,7 +1,13 @@
+import { APP_ROUTES } from '../constants';
+import { useNavigate } from 'react-router';
 import type { ToHomepageProps } from './components-types';
 
 export const ToHomepage = (props: ToHomepageProps) => {
-  const handleClick = () => {};
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(APP_ROUTES.home, { replace: false });
+  };
 
   return (
     <button
@@ -9,7 +15,7 @@ export const ToHomepage = (props: ToHomepageProps) => {
       className={`${props.className}  bg-fuchsia-800 capitalize`}
       onClick={handleClick}
     >
-      back to homepage
+      Back to homepage
     </button>
   );
 };
