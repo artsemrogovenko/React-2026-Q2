@@ -1,7 +1,7 @@
-import type { ApiResponse, Info, Character, Episode } from 'rickmortyapi';
+import type { Episode } from 'rickmortyapi';
 
-export type AppStateType = {
-  results: ApiResponse<Info<Character[]>> | null;
+export type AppStateType<T> = {
+  results: T | null;
   isLoading: boolean;
   error: string | null;
 };
@@ -21,3 +21,9 @@ export type InfoCharacter =
       prev: string | null;
     }
   | undefined;
+
+export type RequestType<T> = {
+  data: T | null;
+  status: number;
+  statusMessage: string;
+};

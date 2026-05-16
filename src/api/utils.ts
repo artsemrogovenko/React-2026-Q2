@@ -1,69 +1,29 @@
-import { useCallback, useState } from 'react';
-import { API_URL, FETCH_ERR_MSG } from '../constants';
-import type { AppStateType, CharacterEpisode } from '../app-types';
-import { getCharacter, type Character } from 'rickmortyapi';
+import { API_URL } from '../constants';
+import type { CharacterEpisode } from '../app-types';
+import {
+  getCharacter,
+  type ApiResponse,
+  type Character,
+  type Info,
+} from 'rickmortyapi';
 
-export const getPrevQuery = (): string => {
-  const stored = localStorage.getItem('previous');
-  return stored ? stored : '';
-};
-
-export const setSearchQuery = (text: string): void => {
-  localStorage.setItem('previous', text.trim());
-};
-
-export function useRequestCharacter() {
-  const [state, setState] = useState<AppStateType>({
-    results: null,
-    isLoading: false,
-    error: null,
-  });
-
-  const requestCharacter = useCallback(async (query: string): Promise<void> => {
-    setState((prevState: AppStateType) => ({
-      ...prevState,
-      isLoading: true,
-    }));
-    try {
-      await fetch(API_URL + `?name=${query.trim()}`).then(async (res) => {
-        const value = await res.json();
-        if (!res.ok) {
-          if (value.error) {
-            throw new Error(`Bad request - ${value.error} "${query.trim()}"`);
-          } else throw new Error(`Oops ${res.statusText}`);
-        }
-
-        setState((prevState: AppStateType) => ({
-          ...prevState,
-          results: {
-            data: value,
-            status: res.status,
-            statusMessage: res.statusText,
-          },
-          error: null,
-        }));
-      });
-    } catch (error) {
-      if (error instanceof Error && error.message === 'Failed to fetch') {
-        setState((prevState: AppStateType) => ({
-          ...prevState,
-          error: FETCH_ERR_MSG,
-        }));
-      } else {
-        setState((prevState: AppStateType) => ({
-          ...prevState,
-          error: error instanceof Error ? error.message : 'Unknown error',
-        }));
-      }
-    } finally {
-      setState((prevState: AppStateType) => ({
-        ...prevState,
-        query: query.trim(),
-        isLoading: false,
-      }));
+export async function requestCharacter(
+  query: string
+): Promise<ApiResponse<Info<Character[]>>> {
+  return await fetch(API_URL + `?name=${query.trim()}`).then(async (res) => {
+    const value = await res.json();
+    if (!res.ok) {
+      if (value.error) {
+        throw new Error(`Bad request - ${value.error} "${query.trim()}"`);
+      } else throw new Error(`Oops ${res.statusText}`);
     }
-  }, []);
-  return { ...state, requestCharacter };
+
+    return {
+      data: value,
+      status: res.status,
+      statusMessage: res.statusText,
+    };
+  });
 }
 
 export function stopEvent<T extends Event | React.SyntheticEvent>(event: T): T {

@@ -1,27 +1,26 @@
-import React, { useState } from 'react';
-import { getPrevQuery, setSearchQuery } from '../api/utils';
+import React from 'react';
 import { SubmitButton } from './SubmitButton';
 import { ClearButton } from './ClearButton';
 import type { ControlsProps } from './controls-types';
 import { MAX_SEARCH_LENGTH } from '../constants';
+import { useLocalStorage } from '../hooks/hooks';
 
 export function Controls(props: ControlsProps) {
-  const [query, setQuery] = useState(getPrevQuery());
+  const [searchQuery, setSearchQuery] = useLocalStorage('previous', '');
 
   const handleSearch = async (
     e: React.SubmitEvent<HTMLFormElement>
   ): Promise<void> => {
     e.preventDefault();
-    setSearchQuery(query);
-    return props.onSubmit(query);
+    setSearchQuery(searchQuery);
+    return props.onSubmit(searchQuery);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
+    setSearchQuery(e.target.value);
   };
 
   const resetInput = () => {
-    setQuery('');
     setSearchQuery('');
   };
 
@@ -44,11 +43,11 @@ export function Controls(props: ControlsProps) {
           maxLength={MAX_SEARCH_LENGTH}
           placeholder="Search Input Field"
           className="w-full border-2 rounded-l-sm h-[45px] px-4 pr-8"
-          value={query}
+          value={searchQuery}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
         />
-        {query && <ClearButton reset={resetInput} />}
+        {searchQuery && <ClearButton reset={resetInput} />}
       </div>
       <SubmitButton />
     </form>
