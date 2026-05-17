@@ -1,7 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { ApiResponse } from 'rickmortyapi';
 import { FETCH_ERR_MSG } from '../constants';
 import type { AppStateType } from '../app-types';
+import { useNavigate, useSearchParams } from 'react-router';
 
 export function useLocalStorage(key: string, initialValue: string) {
   const [storeValue, setStoredValue] = useState(() => {
@@ -27,6 +28,42 @@ export function useLocalStorage(key: string, initialValue: string) {
   };
 
   return [storeValue, setStoreValue] as const;
+}
+export function useUpdateLocation() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const params = useMemo(() => {
+    return {
+      page: searchParams.get('page') || null,
+      details: searchParams.get('details') || null,
+    };
+  }, [searchParams]);
+
+  const updateParam = (param: string, value: string): string => {
+    const copyParams = new URLSearchParams(searchParams);
+    copyParams.set(param, value);
+    return `?${copyParams.toString()}`;
+  };
+
+  const removeParam = (param: string): string => {
+    const copyParams = new URLSearchParams(searchParams);
+    copyParams.delete(param);
+    return `?${copyParams.toString()}`;
+  };
+
+  const deleteDetails = () => {
+    navigate(removeParam('details'));
+  };
+
+  return {
+    searchParams,
+    updateParam,
+    page: params.page,
+    details: params.details,
+    removeParam,
+    navigate,
+    deleteDetails,
+  };
 }
 
 export function useRequest<T>() {

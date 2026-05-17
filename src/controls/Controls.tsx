@@ -2,16 +2,21 @@ import React from 'react';
 import { SubmitButton } from './SubmitButton';
 import { ClearButton } from './ClearButton';
 import type { ControlsProps } from './controls-types';
-import { MAX_SEARCH_LENGTH } from '../constants';
+import {
+  FLEX_STYLE_ROUNDED,
+  KEY_PREV_QUERY,
+  MAX_SEARCH_LENGTH,
+} from '../constants';
 import { useLocalStorage } from '../hooks/hooks';
+import { stopEvent } from '../api/utils';
 
 export function Controls(props: ControlsProps) {
-  const [searchQuery, setSearchQuery] = useLocalStorage('previous', '');
+  const [searchQuery, setSearchQuery] = useLocalStorage(KEY_PREV_QUERY, '');
 
   const handleSearch = async (
-    e: React.SubmitEvent<HTMLFormElement>
+    event: React.SubmitEvent<HTMLFormElement>
   ): Promise<void> => {
-    e.preventDefault();
+    if (event) stopEvent(event);
     setSearchQuery(searchQuery);
     return props.onSubmit(searchQuery);
   };
@@ -20,20 +25,25 @@ export function Controls(props: ControlsProps) {
     setSearchQuery(e.target.value);
   };
 
-  const resetInput = () => {
+  const resetInput = (
+    e?:
+      | React.KeyboardEvent<HTMLInputElement>
+      | React.MouseEvent<HTMLButtonElement, MouseEvent>
+  ) => {
+    e?.stopPropagation();
     setSearchQuery('');
+    props.onSubmit('');
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
-      resetInput();
+      resetInput(e);
     }
   };
-
   return (
     <form
       data-testid="character-search-form"
-      className="flex  p-6 rounded-lg border-2 max-w-sm text-center"
+      className={`${FLEX_STYLE_ROUNDED} max-w-sm text-center`}
       onSubmit={handleSearch}
     >
       <div className="relative flex-1">
@@ -46,6 +56,7 @@ export function Controls(props: ControlsProps) {
           value={searchQuery}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
+          onClick={(e) => e.stopPropagation()}
         />
         {searchQuery && <ClearButton reset={resetInput} />}
       </div>

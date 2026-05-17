@@ -1,17 +1,27 @@
+import { useContext } from 'react';
 import { CharacterCard } from '../components/CharacterCard';
 import { MySpinner } from '../components/Loader';
+import { AppContext } from '../constants';
+import { useUpdateLocation } from '../hooks/hooks';
+import { NotFound } from '../pages/NotFound';
 import type { ResultsProps } from './results-types';
 import { ResultsContainer } from './ResultsContainer';
 
 export function Results(props: ResultsProps) {
+  const context = useContext(AppContext);
   const { data, loading, error } = props;
   const founded = Array.isArray(data?.results) && data?.results.length > 0;
-  if (error)
+  const { page } = useUpdateLocation();
+  const rightside = context?.character;
+
+  if (error) {
+    const hide = page !== null && page.length > 0;
     return (
       <ResultsContainer>
-        <p className="text-red-500">{error}</p>
+        <NotFound reason={error} hideButton={hide} />
       </ResultsContainer>
     );
+  }
   if (loading)
     return (
       <ResultsContainer>
@@ -20,7 +30,11 @@ export function Results(props: ResultsProps) {
     );
   if (founded)
     return (
-      <ResultsContainer>
+      <ResultsContainer
+        style={
+          rightside ? 'w-[340px] flex-col' : 'h-fit flex-wrap justify-around'
+        }
+      >
         {founded &&
           data.results?.map((character) => (
             <CharacterCard key={character.id} character={character} />

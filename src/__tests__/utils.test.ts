@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getPrevQuery,
-  useRequestCharacter,
   setSearchQuery,
+  useRequestCharacter,
 } from '../api/utils';
 import { API_URL, FETCH_ERR_MSG, NOT_FOUND, SUCCESS } from '../constants';
 import { renderHook } from '@testing-library/react';

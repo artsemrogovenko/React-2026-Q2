@@ -1,4 +1,5 @@
 import { stopEvent } from '../api/utils.ts';
+import { CloseDetail } from '../components/CloseDetail.tsx';
 import { FLEX_STYLE_ROUNDED } from '../constants.ts';
 
 export function DetailsBlock({ children }: { children: React.ReactNode }) {
@@ -11,6 +12,7 @@ export function DetailsBlock({ children }: { children: React.ReactNode }) {
         className={`${FLEX_STYLE_ROUNDED} flex-col w-full items-center min-h-fit gap-y-4 bg-amber-100`}
       >
         {children}
+        <CloseDetail />
       </div>
     </div>
   );

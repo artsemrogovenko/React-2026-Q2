@@ -1,35 +1,53 @@
 import { NotFound } from '../pages/NotFound';
-import { NOT_FOUND_DETAIL } from '../constants.ts';
-import type { Character } from 'rickmortyapi';
+import { AppContext, NOT_FOUND_DETAIL } from '../constants.ts';
 import { Details } from './Details.tsx';
 import { DetailsBlock } from './DetailsBlock.tsx';
 import { MySpinner } from '../components/Loader.tsx';
-import { CloseDetail } from '../components/CloseDetail';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { getCharacterDetails } from '../api/utils.ts';
+import { useUpdateLocation } from '../hooks/hooks.ts';
 
-export function DetailsHandler({
-  character,
-  isLoading,
-}: {
-  character: Character;
-  isLoading?: boolean;
-}) {
-  if (isLoading)
+export function DetailsHandler() {
+  const { details } = useUpdateLocation();
+  const [isFetchDetails, setIsFetchDetails] = useState<boolean>(false);
+  const context = useContext(AppContext);
+  const character = context?.character;
+
+  const handleDetails = useCallback(async (): Promise<void> => {
+    setIsFetchDetails(true);
+    const detailCharacter = await getCharacterDetails(Number(details));
+    context?.updateCharacter(detailCharacter);
+    setIsFetchDetails(false);
+  }, []);
+
+  useEffect(() => {
+    if (details) {
+      handleDetails();
+    }
+  }, [details]);
+
+  useEffect(() => {
+    return () => {
+      context?.closeDetails();
+    };
+  }, []);
+
+  if (isFetchDetails)
     return (
       <DetailsBlock>
         <MySpinner />
       </DetailsBlock>
     );
-  if (!Object.keys(character).length) {
+  if (character && Object.keys(character).length) {
     return (
       <DetailsBlock>
-        <NotFound reason={NOT_FOUND_DETAIL} hideButton={true} />
-        <CloseDetail />
+        <Details character={character} />
       </DetailsBlock>
     );
   }
   return (
     <DetailsBlock>
-      <Details character={character} />
+      <NotFound reason={NOT_FOUND_DETAIL} hideButton={true} />
     </DetailsBlock>
   );
 }

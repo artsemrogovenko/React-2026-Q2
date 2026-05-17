@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Character, Episode } from 'rickmortyapi';
 
 export type AppStateType<T> = {
@@ -31,6 +32,15 @@ export type RequestType<T> = {
 export type CalculatedPages = {
   pageNext: number | null;
   pagePrev: number | null;
+};
+
+export type AppProviderProps = {
+  children: ReactNode;
+};
+
+export type SearchObj = {
+  page: string | undefined;
+  description: string | undefined;
 };
 
 export type AppContextType = {

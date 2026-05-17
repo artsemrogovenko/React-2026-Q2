@@ -1,19 +1,33 @@
-import type { Character } from 'rickmortyapi';
+import { type Character } from 'rickmortyapi';
 import { DescriptionItem } from './DescriptionItem.tsx';
-import { showEpisodesNames } from '../api/utils.ts';
+import {
+  ejectEpisodesIds,
+  getEpisodeDetails,
+  showEpisodesNames,
+} from '../api/utils.ts';
+import { useEffect } from 'react';
 import { MySpinner } from '../components/Loader.tsx';
 import { FLEX_STYLE_ROUNDED } from '../constants.ts';
-import { CloseDetail } from '../components/CloseDetail';
-import { episodesResponse } from '../__tests__/__mock__/episodeData.ts';
+import type { CharacterEpisode } from '../app-types.ts';
+import { useRequest, useUpdateLocation } from '../hooks/hooks.ts';
 import { Indicator } from './Indicator.tsx';
 
 export function Details({ character }: { character: Character }) {
-  const { isLoading, results } = {
-    isLoading: false,
-    results: { data: episodesResponse },
-  };
+  const { updateParam } = useUpdateLocation();
 
-  const { gender, image, location, name, species, status, type } = character;
+  const { isLoading, requestData, results } = useRequest<
+    CharacterEpisode | CharacterEpisode[]
+  >();
+
+  const { episode, gender, image, location, name, species, status, type, id } =
+    character;
+
+  useEffect(() => {
+    const episodesIds = ejectEpisodesIds(episode);
+    requestData(() => getEpisodeDetails(episodesIds));
+    if (id) updateParam('details', id.toString());
+  }, [requestData, episode]);
+
   return (
     <div className="flex flex-col  w-full">
       <div
@@ -48,7 +62,7 @@ export function Details({ character }: { character: Character }) {
           )
         )}
       </div>
-      <CloseDetail />
+      {/* <CloseDetail /> */}
     </div>
   );
 }

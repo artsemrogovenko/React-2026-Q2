@@ -1,12 +1,21 @@
+import { stopEvent } from '../api/utils';
 import type { MyButtonProps } from './components-types';
 
-export const MyButton = (props: MyButtonProps) => {
-  const { isDisabled, text, onClick } = props;
+export const MyButton = ({
+  text,
+  isDisabled = false,
+  style = '',
+  ...props
+}: MyButtonProps) => {
   return (
     <button
-      onClick={onClick}
-      className={`mt-4 px-4 py-2 rounded ${props.style}`}
+      className={`mt-4 px-4 py-2 rounded ${style}`}
       disabled={isDisabled}
+      onClick={(e) => {
+        stopEvent(e);
+        props.onClick?.(e);
+      }}
+      {...props}
     >
       {text}
     </button>

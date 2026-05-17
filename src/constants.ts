@@ -14,10 +14,16 @@ export const testError = () => {
   throw new Error('Return to home page?');
 };
 
+export const DEFAULT_PAGE = 1;
+export const KEY_PREV_PAGE = 'prevPage';
+export const KEY_PREV_QUERY = 'prevSearch';
+
 export const AppContext = createContext<AppContextType | null>(null);
 
 export const APP_ROUTES = {
   notFound: '*',
   home: '/',
   about: 'about',
+  page: 'page',
+  details: 'details',
 };
