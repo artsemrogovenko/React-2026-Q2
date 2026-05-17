@@ -20,7 +20,10 @@ export async function requestCharacter(
     const value = await res.json();
     if (!res.ok) {
       if (value.error) {
-        throw new Error(`Bad request - ${value.error} "${params}"`);
+        const entries = Object.entries(filter).reduce((prev, [key, val]) => {
+          return (prev += `${key}=${val} `);
+        }, '');
+        throw new Error(`Bad request - ${value.error} "${entries}"`);
       } else throw new Error(`Oops ${res.statusText}`);
     }
 

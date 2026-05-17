@@ -1,7 +1,7 @@
 import './App.css';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { Controls } from './controls/Controls';
-import { Results } from './results/Results';
+import { ResultsHandler } from './results/ResultsHandler';
 import { AppContext, DEFAULT_PAGE, KEY_PREV_QUERY } from './constants';
 import { calculatePages, requestCharacter } from './api/utils';
 import { DetailsHandler } from './details/DetailsHandler';
@@ -48,16 +48,16 @@ export function Home() {
   return (
     <>
       <Controls onSubmit={handleSubmit} />
-      <Pagination isVisible={visiblePagination} />
+      <Pagination isVisible={visiblePagination && !isLoading} />
       <div className="flex justify-center w-full gap-x-[20px]">
-        <Results
+        <ResultsHandler
           data={results && results.data}
           error={error}
           loading={isLoading}
         />
         {details && <DetailsHandler />}
       </div>
-      <Pagination isVisible={visiblePagination} />
+      <Pagination isVisible={visiblePagination && !isLoading} />
     </>
   );
 }

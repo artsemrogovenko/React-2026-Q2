@@ -5,6 +5,7 @@ import { AppContext, DEFAULT_PAGE, KEY_PREV_PAGE } from '../constants';
 import { stopEvent } from '../api/utils';
 import { useLocalStorage, useUpdateLocation } from '../hooks/hooks';
 import { useNavigate } from 'react-router';
+import { PageIndicator } from './PageIndicator';
 
 export function Pagination(props: PaginationProps) {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export function Pagination(props: PaginationProps) {
     pageNext: null,
     pagePrev: null,
   };
-  const { updateParam } = useUpdateLocation();
+  const { updateParam, page } = useUpdateLocation();
   const isDisabledPrev = pagePrev === null;
   const isDisabledNext = pagePrev === pageNext || pageNext === null;
 
@@ -52,18 +53,20 @@ export function Pagination(props: PaginationProps) {
     }
     navigate(url);
   };
+  const pageCurrent = page ? page : '';
   return (
-    <div className={isVisible ? 'flex gap-2' : 'hidden'}>
+    <div className={isVisible ? 'flex gap-2 items-center' : 'hidden'}>
       <MyButton
         text="Prev"
         isDisabled={isDisabledPrev}
-        style={isDisabledPrev ? 'opacity-50 cursor-not-allowed' : ''}
+        style={isDisabledPrev ? 'opacity-50 cursor-not-allowed hidden' : ''}
         onClick={(e) => handleStep(e, 'Prev')}
       />
+      <PageIndicator text={pageCurrent} />
       <MyButton
         text="Next"
         isDisabled={isDisabledNext}
-        style={isDisabledNext ? 'opacity-50 cursor-not-allowed' : ''}
+        style={isDisabledNext ? 'opacity-50 cursor-not-allowed hidden' : ''}
         onClick={(e) => handleStep(e, 'Next')}
       />
     </div>

@@ -7,7 +7,7 @@ import { NotFound } from '../pages/NotFound';
 import type { ResultsProps } from './results-types';
 import { ResultsContainer } from './ResultsContainer';
 
-export function Results(props: ResultsProps) {
+export function ResultsHandler(props: ResultsProps) {
   const context = useContext(AppContext);
   const { data, loading, error } = props;
   const founded = Array.isArray(data?.results) && data?.results.length > 0;
