@@ -15,8 +15,12 @@ export function DetailsHandler() {
 
   const handleDetails = useCallback(async (): Promise<void> => {
     setIsFetchDetails(true);
-    const detailCharacter = await getCharacterDetails(Number(details));
-    context?.updateCharacter(detailCharacter);
+    try {
+      const detailCharacter = await getCharacterDetails(Number(details));
+      context?.updateCharacter(detailCharacter);
+    } catch  {
+      context?.updateCharacter(undefined);
+    }
     setIsFetchDetails(false);
   }, []);
 
