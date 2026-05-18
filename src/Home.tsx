@@ -19,11 +19,15 @@ export function Home() {
 
   const handleSubmit = useCallback(
     async (query?: string): Promise<void> => {
-      const searchObj = { name: '', page: DEFAULT_PAGE };
-      if (query !== undefined) setSearchQuery(query);
-      if (page) searchObj.page = Number(page);
-      searchObj.name = query ?? searchQuery;
-      await requestData(() => requestCharacter(searchObj));
+      const characterName = query?.trim() || undefined;
+      if (characterName !== searchQuery) {
+        const searchObj = { name: '', page: DEFAULT_PAGE };
+        if (query !== undefined) setSearchQuery(query);
+        if (page && characterName === searchQuery)
+          searchObj.page = Number(page);
+        searchObj.name = characterName ?? searchQuery;
+        await requestData(() => requestCharacter(searchObj));
+      }
     },
     [page, requestData, searchQuery]
   );

@@ -21,9 +21,9 @@ export function useLocalStorage(key: string, initialValue: string) {
 
   const setStoreValue = (newValue: string) => {
     try {
-      localStorage.setItem(key, newValue);
+      localStorage.setItem(key, newValue.trim());
     } finally {
-      setStoredValue(newValue);
+      setStoredValue(newValue.trim());
     }
   };
 

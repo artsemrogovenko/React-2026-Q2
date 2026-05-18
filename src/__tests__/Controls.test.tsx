@@ -1,22 +1,35 @@
-import { render, screen } from '@testing-library/react';
-import { beforeAll, beforeEach, expect, vi } from 'vitest';
+import { act, render, renderHook, screen } from '@testing-library/react';
+import { beforeEach, expect, vi } from 'vitest';
 import '@testing-library/jest-dom';
 import { Controls } from '../controls/Controls';
-import { getPrevQuery, setSearchQuery } from '../api/utils';
 import userEvent from '@testing-library/user-event';
+import { useLocalStorage } from '../hooks/hooks';
+import { KEY_PREV_QUERY } from '../constants';
+import { Wrapper } from './__mock__/wrapper';
+
+const { result } = renderHook(() => useLocalStorage(KEY_PREV_QUERY, ''));
 
 const mockRequest = vi.fn(async (queryRequest: string) => {
-  setSearchQuery(queryRequest);
+  act(() => {
+    result.current[1](queryRequest);
+  });
 });
 
 describe('Rendering Tests', () => {
   let input: HTMLInputElement;
-  beforeAll(() => {
-    setSearchQuery('Dark');
-  });
+  const TestContols = () => {
+    return (
+      <Wrapper>
+        <Controls onSubmit={vi.fn()} />
+      </Wrapper>
+    );
+  };
 
-  beforeEach(() => {
-    render(<Controls onSubmit={vi.fn()} />);
+  beforeEach(async () => {
+    localStorage.clear();
+    localStorage.setItem(KEY_PREV_QUERY, 'Dark');
+
+    render(<TestContols />);
     input = screen.getByTestId('character-search-input') as HTMLInputElement;
   });
 
@@ -40,7 +53,7 @@ describe('Rendering Tests', () => {
     await userEvent.click(reset);
 
     expect(input.value).toBe('');
-    expect(getPrevQuery()).toBe('');
+    expect(result.current[0]).toBe('');
   });
 });
 
@@ -53,7 +66,11 @@ describe('User Interaction Tests', () => {
     vi.spyOn(Storage.prototype, 'getItem');
     vi.spyOn(Storage.prototype, 'setItem');
     localStorage.clear();
-    render(<Controls onSubmit={mockRequest} />);
+    render(
+      <Wrapper>
+        <Controls onSubmit={mockRequest} />
+      </Wrapper>
+    );
     input = screen.getByTestId('character-search-input') as HTMLInputElement;
     submit = screen.getByRole('button', {
       name: /search/i,
@@ -68,7 +85,7 @@ describe('User Interaction Tests', () => {
 
     expect(mockRequest).toHaveBeenCalledWith('Test whitespaces  ');
     expect(localStorage.setItem).toHaveBeenCalledWith(
-      'previous',
+      KEY_PREV_QUERY,
       'Test whitespaces'
     );
   });

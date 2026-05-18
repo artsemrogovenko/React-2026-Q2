@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SubmitButton } from './SubmitButton';
 import { ClearButton } from './ClearButton';
 import type { ControlsProps } from './controls-types';
@@ -11,14 +11,14 @@ import { useLocalStorage } from '../hooks/hooks';
 import { stopEvent } from '../api/utils';
 
 export function Controls(props: ControlsProps) {
-  const [searchQuery, setSearchQuery] = useLocalStorage(KEY_PREV_QUERY, '');
+  const [storeValue] = useLocalStorage(KEY_PREV_QUERY, '');
+  const [searchQuery, setSearchQuery] = useState(storeValue);
 
   const handleSearch = async (
     event: React.SubmitEvent<HTMLFormElement>
   ): Promise<void> => {
     if (event) stopEvent(event);
-    setSearchQuery(searchQuery);
-    return props.onSubmit(searchQuery);
+    props.onSubmit(searchQuery);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

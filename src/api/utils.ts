@@ -12,17 +12,33 @@ import {
 } from 'rickmortyapi';
 
 export async function requestCharacter(
-  filter: CharacterFilter
+  filter?: CharacterFilter
 ): Promise<ApiResponse<Info<Character[]>>> {
-  const params = new URLSearchParams(Object.entries(filter));
+  let params = '';
+  if (filter) {
+    const queryParams = new URLSearchParams();
 
-  return await fetch(API_URL + `?${params}`).then(async (res) => {
+    Object.entries(filter).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, String(value).trim());
+      }
+    });
+
+    params = `?${queryParams}`;
+  }
+
+  return await fetch(API_URL + `${params}`).then(async (res) => {
     const value = await res.json();
     if (!res.ok) {
       if (value.error) {
-        const entries = Object.entries(filter).reduce((prev, [key, val]) => {
-          return (prev += `${key}=${val} `);
-        }, '');
+        let entries = params;
+        if (filter) {
+          entries = Object.entries(filter)
+            .reduce((prev, [key, val]) => {
+              return (prev += `${key}=${val} `);
+            }, '')
+            .trim();
+        }
         throw new Error(`Bad request - ${value.error} "${entries}"`);
       } else throw new Error(`Oops ${res.statusText}`);
     }
@@ -96,17 +112,19 @@ export function showEpisodesNames(
 
 export function calculatePages(info: InfoCharacter): CalculatedPages {
   const pages: CalculatedPages = { pageNext: null, pagePrev: null };
+  const keyword = 'page=';
+  const delimiter = '&';
+  const getPage = (url: string) => {
+    const indexPageNumber = url.indexOf(keyword) + keyword.length;
+    const delimiterIndex = url.indexOf(delimiter);
+    return delimiterIndex < indexPageNumber
+      ? url.slice(indexPageNumber)
+      : url.slice(indexPageNumber, url.indexOf(delimiter));
+  };
   if (info) {
     const { next, prev } = info;
-
-    if (next !== null) {
-      const indexSlash = next.lastIndexOf('=');
-      pages.pageNext = Number(next.slice(indexSlash + 1));
-    }
-    if (prev !== null) {
-      const indexSlash = prev.lastIndexOf('=');
-      pages.pagePrev = Number(prev.slice(indexSlash + 1));
-    }
+    if (next !== null) pages.pageNext = Number(getPage(next));
+    if (prev !== null) pages.pagePrev = Number(getPage(prev));
   }
   return pages;
 }

@@ -1,12 +1,36 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  getPrevQuery,
-  setSearchQuery,
-  useRequestCharacter,
+  calculatePages,
+  ejectEpisodesIds,
+  getCharacterDetails,
+  showEpisodesNames,
+  requestCharacter,
 } from '../api/utils';
-import { API_URL, FETCH_ERR_MSG, NOT_FOUND, SUCCESS } from '../constants';
+import {
+  API_URL,
+  FETCH_ERR_MSG,
+  KEY_PREV_QUERY,
+  NOT_FOUND,
+  SUCCESS,
+} from '../constants';
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
+import {
+  charactersResponse,
+  lastPageResponse,
+  pageWithSearch,
+  secondPageResponse,
+} from './__mock__/charactersData';
+import type { Character, ApiResponse } from 'rickmortyapi';
+import { episodesResponse } from './__mock__/episodeData';
+import { useLocalStorage, useRequest } from '../hooks/hooks';
+
+const character = charactersResponse.results?.[0] as Character;
+const mockCharacter: ApiResponse<Character> = {
+  status: SUCCESS,
+  data: character,
+  statusMessage: '',
+};
 
 describe('localStorage utils', () => {
   beforeEach(() => {
@@ -16,19 +40,25 @@ describe('localStorage utils', () => {
   });
 
   it('initially there is no request history', () => {
-    expect(getPrevQuery()).toBe('');
-    expect(localStorage.getItem).toHaveBeenCalledWith('previous');
+    const { result } = renderHook(() => useLocalStorage(KEY_PREV_QUERY, ''));
+
+    expect(result.current[0]).toBe('');
+    expect(localStorage.getItem).toHaveBeenCalledWith(KEY_PREV_QUERY);
   });
 
   it('checking whether the request was successfully saved', () => {
-    localStorage.setItem('previous', 'Rick');
-    expect(getPrevQuery()).toBe('Rick');
+    localStorage.setItem(KEY_PREV_QUERY, 'Rick');
+    const { result } = renderHook(() => useLocalStorage(KEY_PREV_QUERY, ''));
+    expect(result.current[0]).toBe('Rick');
   });
 
   it('old value successfully overwritten', () => {
-    setSearchQuery('Dark');
-    expect(localStorage.setItem).toHaveBeenCalledWith('previous', 'Dark');
-    expect(localStorage.getItem('previous')).toBe('Dark');
+    const { result } = renderHook(() => useLocalStorage(KEY_PREV_QUERY, ''));
+    act(() => {
+      result.current[1]('Dark');
+    });
+    expect(localStorage.setItem).toHaveBeenCalledWith(KEY_PREV_QUERY, 'Dark');
+    expect(localStorage.getItem(KEY_PREV_QUERY)).toBe('Dark');
   });
 });
 
@@ -53,9 +83,11 @@ describe('requestCharacters', () => {
       json: vi.fn().mockResolvedValue(mockData),
     });
 
-    const { result } = renderHook(() => useRequestCharacter());
+    const { result } = renderHook(() => useRequest());
     await act(async () => {
-      await result.current.requestCharacter('Rick');
+      await result.current.requestData(() =>
+        requestCharacter({ name: 'Rick' })
+      );
     });
 
     expect(fetch).toHaveBeenCalledWith(API_URL + '?name=Rick');
@@ -64,7 +96,6 @@ describe('requestCharacters', () => {
       results: {
         data: mockData,
       },
-      query: 'Rick',
       error: null,
       isLoading: false,
     });
@@ -79,13 +110,15 @@ describe('requestCharacters', () => {
         error: 'Character not found',
       }),
     });
-    const { result } = renderHook(() => useRequestCharacter());
+    const { result } = renderHook(() => useRequest());
     await act(async () => {
-      await result.current.requestCharacter('Morty');
+      await result.current.requestData(() =>
+        requestCharacter({ name: 'Morty' })
+      );
     });
 
     expect(result.current).includes({
-      error: 'Bad request - Character not found "Morty"',
+      error: 'Bad request - Character not found "name=Morty"',
       isLoading: false,
     });
   });
@@ -98,11 +131,14 @@ describe('requestCharacters', () => {
       json: vi.fn().mockResolvedValue({}),
     });
 
-    const { result } = renderHook(() => useRequestCharacter());
+    const { result } = renderHook(() => useRequest());
+
     expect(result.current.error).toBe(null);
 
     await act(async () => {
-      await result.current.requestCharacter('Summer');
+      await result.current.requestData(() =>
+        requestCharacter({ name: 'Summer' })
+      );
     });
 
     expect(result.current.error).includes('Internal Server Error');
@@ -111,9 +147,11 @@ describe('requestCharacters', () => {
   it('network connection error', async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('Failed to fetch'));
 
-    const { result } = renderHook(() => useRequestCharacter());
+    const { result } = renderHook(() => useRequest());
     await act(async () => {
-      await result.current.requestCharacter('Beth');
+      await result.current.requestData(() =>
+        requestCharacter({ name: 'Beth' })
+      );
     });
 
     expect(result.current).includes({
@@ -125,9 +163,11 @@ describe('requestCharacters', () => {
   it('unknown error', async () => {
     global.fetch = vi.fn().mockRejectedValue(null);
 
-    const { result } = renderHook(() => useRequestCharacter());
+    const { result } = renderHook(() => useRequest());
     await act(async () => {
-      await result.current.requestCharacter('Beth');
+      await result.current.requestData(() =>
+        requestCharacter({ name: 'Beth' })
+      );
     });
 
     expect(result.current).includes({
@@ -136,7 +176,7 @@ describe('requestCharacters', () => {
     });
   });
 
-  it('remove spaces before the request and save the state', async () => {
+  it('remove spaces before the request', async () => {
     const mockData = { results: [] };
 
     global.fetch = vi.fn().mockResolvedValue({
@@ -146,15 +186,85 @@ describe('requestCharacters', () => {
       json: vi.fn().mockResolvedValue(mockData),
     });
 
-    const { result } = renderHook(() => useRequestCharacter());
+    const { result } = renderHook(() => useRequest());
     await act(async () => {
-      await result.current.requestCharacter('   Jerry   ');
+      await result.current.requestData(() =>
+        requestCharacter({ name: '   Jerry   ' })
+      );
     });
 
     expect(fetch).toHaveBeenCalledWith(API_URL + '?name=Jerry');
     expect(result.current).includes({
-      query: 'Jerry',
       isLoading: false,
     });
   });
+});
+
+describe('Mapper utils', () => {
+  test('should get episodes number from url', () => {
+    const urlsEpisodes = charactersResponse?.results?.[0].episode;
+    const countUrls = urlsEpisodes?.length;
+    const numberArray = ejectEpisodesIds(urlsEpisodes as string[]);
+
+    assert.isArray(numberArray);
+    expect(countUrls).toBe(numberArray.length);
+  });
+
+  test('should join names episodes if array', () => {
+    const episodes = episodesResponse;
+    const text = showEpisodesNames(episodes);
+    const countCommas = text.match(/,/g)?.length as number;
+
+    expect(countCommas).toBe(episodes.length - 1);
+    expect(text.length).greaterThan(countCommas);
+  });
+
+  test('show name episodes one episode(no array)', () => {
+    const episode = episodesResponse[0];
+    const text = showEpisodesNames(episode);
+    expect(text).not.include(',');
+    expect(text.length).toBeGreaterThan(0);
+  });
+});
+
+describe('pagination utils', () => {
+  test('calculate on first page ', () => {
+    const firstPageObj = calculatePages(charactersResponse.info);
+    expect(firstPageObj.pagePrev).toBe(null);
+    expect(firstPageObj.pageNext).toBe(2);
+  });
+  test('calculate on second page', () => {
+    const secondPageObj = calculatePages(secondPageResponse.info);
+    expect(secondPageObj.pagePrev).toBe(1);
+    expect(secondPageObj.pageNext).toBe(3);
+  });
+  test('calculate on last page', () => {
+    const lastPageObj = calculatePages(lastPageResponse.info);
+    expect(lastPageObj.pagePrev).toBe(41);
+    expect(lastPageObj.pageNext).toBe(null);
+  });
+  test('calculate if there is no info', () => {
+    const firstPageObj = calculatePages(undefined);
+    expect(firstPageObj.pagePrev).toBe(null);
+    expect(firstPageObj.pageNext).toBe(null);
+  });
+  test('calculate page if search param name include', () => {
+    const lastPageObj = calculatePages(pageWithSearch.info);
+    expect(lastPageObj.pageNext).toBe(21);
+    expect(lastPageObj.pagePrev).toBe(null);
+  });
+});
+
+test('get character by id', async () => {
+  global.fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    status: SUCCESS,
+    statusText: 'OK',
+    json: vi.fn().mockResolvedValue(mockCharacter),
+  });
+  const result = await getCharacterDetails(1);
+  expect(result).toEqual(mockCharacter);
+  expect(fetch).toHaveBeenCalledWith(
+    'https://rickandmortyapi.com/api/character/1'
+  );
 });
