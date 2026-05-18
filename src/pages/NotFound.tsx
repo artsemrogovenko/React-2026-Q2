@@ -1,0 +1,16 @@
+import Picture from '../assets/404.svg';
+import { ToHomepage } from '../components/ToHomepage';
+import type { NotFoundProps } from './pages-types';
+
+export const NotFound = (props: NotFoundProps) => {
+  const { reason, hideButton } = props;
+  return (
+    <div className="flex flex-col gap-2 sticky top-0 h-fit justify-center">
+      <img src={Picture} alt="404" className="opacity-50" />
+      <h3 className="capitalize font-bold text-[3vw] break-words whitespace-normal">
+        404 {reason ?? `page not found`}
+      </h3>
+      {!hideButton && <ToHomepage />}
+    </div>
+  );
+};

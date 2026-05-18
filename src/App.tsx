@@ -1,0 +1,25 @@
+import './App.css';
+import { FLEX_STYLE_ROUNDED, testError } from './constants';
+import { Header } from './components/Header';
+import { Outlet } from 'react-router';
+import { ErrorButton } from './components/ErrorButton';
+import { useState } from 'react';
+
+function App() {
+  const [fall, setFall] = useState<boolean>(false);
+  const throwError = () => setFall(true);
+  if (fall) testError();
+  return (
+    <div id="App">
+      <div
+        className={`${FLEX_STYLE_ROUNDED} flex-col w-full min-w-2xl mx-auto gap-[20px] items-center`}
+      >
+        <Header />
+        <Outlet />
+        <ErrorButton onClick={throwError} />
+      </div>
+    </div>
+  );
+}
+
+export default App;
