@@ -15,7 +15,7 @@ export function ResultsHandler(props: ResultsProps) {
   const rightside = context?.character;
 
   if (error) {
-    const hide = page !== null && page.length > 0;
+    const hide = page === null;
     return (
       <ResultsContainer>
         <NotFound reason={error} hideButton={hide} />

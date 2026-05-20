@@ -55,7 +55,12 @@ export function Pagination(props: PaginationProps) {
   };
   const pageCurrent = page ? page : '';
   return (
-    <div className={isVisible ? 'flex gap-2 items-center' : 'hidden'}>
+    <div
+      className={
+        isVisible ? 'flex gap-2 items-center justify-center-safe m-2' : 'hidden'
+      }
+      onClick={stopEvent}
+    >
       <MyButton
         text="Prev"
         isDisabled={isDisabledPrev}

@@ -3,7 +3,7 @@ import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { Controls } from './controls/Controls';
 import { ResultsHandler } from './results/ResultsHandler';
 import { AppContext, DEFAULT_PAGE, KEY_PREV_QUERY } from './constants';
-import { calculatePages, requestCharacter } from './api/utils';
+import { calculatePages, requestCharacter, stopEvent } from './api/utils';
 import { DetailsHandler } from './details/DetailsHandler';
 import { useLocalStorage, useRequest, useUpdateLocation } from './hooks/hooks';
 import { type Character, type Info } from 'rickmortyapi';
@@ -23,7 +23,14 @@ export function Home() {
       if (query !== undefined) setSearchQuery(query);
       if (page) searchObj.page = Number(page);
       searchObj.name = query ?? searchQuery;
-      await requestData(() => requestCharacter(searchObj));
+
+      await requestData(() => {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            resolve(requestCharacter(searchObj));
+          }, 200);
+        });
+      });
     },
     [page, requestData, searchQuery]
   );
@@ -45,17 +52,31 @@ export function Home() {
     [error, results?.data]
   );
 
+  const handleClick = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    stopEvent(event);
+    if (context?.character) context?.closeDetails();
+  };
+
   return (
     <>
-      <Controls onSubmit={handleSubmit} />
-      <Pagination isVisible={visiblePagination && !isLoading} />
-      <div className="flex justify-center w-full gap-x-[20px]">
-        <ResultsHandler
-          data={results && results.data}
-          error={error}
-          loading={isLoading}
-        />
-        {details && <DetailsHandler />}
+      <div
+        className='div className="flex justify-center w-full'
+        onClick={handleClick}
+      >
+        <Controls onSubmit={handleSubmit} />
+        {!isLoading ? (
+          <Pagination isVisible={visiblePagination && !isLoading} />
+        ) : (
+          <div className="h-[62px] m-[8px] bg-white" />
+        )}
+        <div className="flex justify-center w-full gap-x-[20px]">
+          <ResultsHandler
+            data={results && results.data}
+            error={error}
+            loading={isLoading}
+          />
+          {details && <DetailsHandler />}
+        </div>
       </div>
       <Pagination isVisible={visiblePagination && !isLoading} />
     </>

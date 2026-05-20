@@ -7,6 +7,7 @@ import type {
 import type { Character } from 'rickmortyapi';
 import { APP_ROUTES, AppContext, DEFAULT_PAGE } from './constants';
 import { useNavigate } from 'react-router';
+import { useUpdateLocation } from './hooks/hooks';
 
 export function AppProvider(props: AppProviderProps) {
   const navigate = useNavigate();
@@ -18,9 +19,11 @@ export function AppProvider(props: AppProviderProps) {
     pageNext: null,
     pagePrev: null,
   });
+  const { deleteDetails } = useUpdateLocation();
 
   const closeDetails = useCallback(() => {
     setCharacter(undefined);
+    deleteDetails();
   }, []);
   const updateCurrentPage = useCallback((value: number) => {
     setCurrentPage(value);
@@ -32,7 +35,7 @@ export function AppProvider(props: AppProviderProps) {
     setPages((prev) => ({ ...prev, ...value }));
   }, []);
   const resetUrl = useCallback(() => {
-    navigate(APP_ROUTES.home, { replace: false });
+    navigate(APP_ROUTES.home, { replace: true });
   }, [navigate]);
   const updateQuery = useCallback((value: string) => {
     setQuery(value);

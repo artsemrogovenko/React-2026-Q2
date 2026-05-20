@@ -18,23 +18,17 @@ export function DetailsHandler() {
     try {
       const detailCharacter = await getCharacterDetails(Number(details));
       context?.updateCharacter(detailCharacter);
-    } catch  {
+    } catch {
       context?.updateCharacter(undefined);
     }
     setIsFetchDetails(false);
-  }, []);
+  }, [details]);
 
   useEffect(() => {
     if (details) {
       handleDetails();
     }
   }, [details]);
-
-  useEffect(() => {
-    return () => {
-      context?.closeDetails();
-    };
-  }, []);
 
   if (isFetchDetails)
     return (
