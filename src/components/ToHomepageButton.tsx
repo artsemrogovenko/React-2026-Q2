@@ -1,13 +1,11 @@
-import { APP_ROUTES } from '../constants';
-import { useNavigate } from 'react-router';
 import type { ToHomepageProps } from './components-types';
 import { MyButton } from './MyButton';
+import { useUpdateLocation } from '../hooks/hooks';
 
 export const ToHomepageButton = (props: ToHomepageProps) => {
-  const navigate = useNavigate();
-
+  const { resetUrl } = useUpdateLocation();
   const handleClick = () => {
-    navigate(APP_ROUTES.home);
+    resetUrl();
   };
 
   return (

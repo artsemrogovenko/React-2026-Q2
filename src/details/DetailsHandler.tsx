@@ -1,25 +1,25 @@
 import { NotFound } from '../pages/NotFound';
-import { AppContext, NOT_FOUND_DETAIL } from '../constants.ts';
+import { NOT_FOUND_DETAIL } from '../constants.ts';
 import { Details } from './Details.tsx';
 import { DetailsBlock } from './DetailsBlock.tsx';
 import { MySpinner } from '../components/Loader.tsx';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getCharacterDetails } from '../api/utils.ts';
 import { useUpdateLocation } from '../hooks/hooks.ts';
+import type { Character } from 'rickmortyapi';
 
 export function DetailsHandler() {
   const { details } = useUpdateLocation();
   const [isFetchDetails, setIsFetchDetails] = useState<boolean>(false);
-  const context = useContext(AppContext);
-  const character = context?.character;
+  const [character, setCharacter] = useState<Character | null>(null);
 
   const handleDetails = useCallback(async (): Promise<void> => {
     setIsFetchDetails(true);
     try {
       const detailCharacter = await getCharacterDetails(Number(details));
-      context?.updateCharacter(detailCharacter);
+      setCharacter(detailCharacter);
     } catch {
-      context?.updateCharacter(undefined);
+      setCharacter(null);
     }
     setIsFetchDetails(false);
   }, [details]);

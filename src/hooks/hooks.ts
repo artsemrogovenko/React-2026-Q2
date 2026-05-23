@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ApiResponse } from 'rickmortyapi';
-import { FETCH_ERR_MSG } from '../constants';
+import { APP_ROUTES, FETCH_ERR_MSG } from '../constants';
 import type { AppStateType } from '../app-types';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -55,6 +55,10 @@ export function useUpdateLocation() {
     navigate(removeParam('details'));
   };
 
+  const resetUrl = () => {
+    navigate(APP_ROUTES.home);
+  };
+
   return {
     searchParams,
     updateParam,
@@ -63,6 +67,7 @@ export function useUpdateLocation() {
     removeParam,
     navigate,
     deleteDetails,
+    resetUrl,
   };
 }
 
