@@ -6,7 +6,7 @@ export function ResultsContainer(props: CardsContainerProps) {
   return (
     <div
       data-testid="search-results"
-      className={`${FLEX_STYLE_ROUNDED} ${style} content-center items-center min-w-[282px] min-h-[380px] text-center gap-2`}
+      className={`flex-1 ${FLEX_STYLE_ROUNDED} ${style} content-center items-center min-w-[282px] min-h-[380px] text-center gap-2`}
     >
       {children}
     </div>

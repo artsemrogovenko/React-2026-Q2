@@ -40,6 +40,7 @@ describe('App mocking', async () => {
       navigate: vi.fn(),
       deleteDetails: vi.fn(),
       searchParams: new URLSearchParams(),
+      resetUrl: vi.fn(),
     });
 
     return { useRequest, useLocalStorage, useUpdateLocation };
@@ -61,7 +62,7 @@ describe('App mocking', async () => {
       vi.mocked(useRequest).mockReturnValue({
         error: errorMessage,
         isLoading: false,
-        requestData: vi.fn().mockRejectedValue(new Error(errorMessage)),
+        requestData:   vi.fn(() => Promise.reject(new Error(errorMessage)).catch(() => {})),
         results: null,
       });
       await act(async () => {
@@ -137,13 +138,14 @@ describe('App mocking', async () => {
       });
       vi.mocked(useLocalStorage).mockReturnValue(['', vi.fn()]);
       vi.mocked(useUpdateLocation).mockReturnValue({
-        page: null,
+        page: '1',
         details: null,
         updateParam: vi.fn(),
         removeParam: vi.fn(),
         navigate: vi.fn(),
         deleteDetails: vi.fn(),
         searchParams: new URLSearchParams(),
+        resetUrl: vi.fn(),
       });
       await act(async () => {
         render(

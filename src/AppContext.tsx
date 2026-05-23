@@ -22,7 +22,7 @@ export function AppProvider(props: AppProviderProps) {
   const { deleteDetails } = useUpdateLocation();
 
   const closeDetails = useCallback(() => {
-    setCharacter(undefined);
+    // setCharacter(undefined);
     deleteDetails();
   }, []);
   const updateCurrentPage = useCallback((value: number) => {

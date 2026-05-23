@@ -26,7 +26,7 @@ export function Details({ character }: { character: Character }) {
     const episodesIds = ejectEpisodesIds(episode);
     requestData(() => getEpisodeDetails(episodesIds));
     if (id) updateParam('details', id.toString());
-  }, [requestData, episode]);
+  }, [episode]);
 
   return (
     <div className="flex flex-col  w-full">

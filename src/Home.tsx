@@ -2,7 +2,12 @@ import './App.css';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { Controls } from './controls/Controls';
 import { ResultsHandler } from './results/ResultsHandler';
-import { AppContext, DEFAULT_PAGE, KEY_PREV_QUERY } from './constants';
+import {
+  AppContext,
+  DEFAULT_PAGE,
+  KEY_PREV_PAGE,
+  KEY_PREV_QUERY,
+} from './constants';
 import { calculatePages, requestCharacter, stopEvent } from './api/utils';
 import { DetailsHandler } from './details/DetailsHandler';
 import { useLocalStorage, useRequest, useUpdateLocation } from './hooks/hooks';
@@ -11,19 +16,23 @@ import { Pagination } from './components/Pagination';
 
 export function Home() {
   const [searchQuery, setSearchQuery] = useLocalStorage(KEY_PREV_QUERY, '');
+  const [prevPage, setPrevPage] = useLocalStorage(
+    KEY_PREV_PAGE,
+    DEFAULT_PAGE.toString()
+  );
   const { results, isLoading, error, requestData } =
     useRequest<Info<Character[]>>();
 
   const context = useContext(AppContext);
-  const { page, details } = useUpdateLocation();
+  const { page, details, updateParam, navigate, searchParams, deleteDetails } =
+    useUpdateLocation();
 
   const handleSubmit = useCallback(
     async (query?: string): Promise<void> => {
       const searchObj = { name: '', page: DEFAULT_PAGE };
       if (query !== undefined) setSearchQuery(query);
-      if (page) searchObj.page = Number(page);
+      searchObj.page = page ? Number(page) : Number(prevPage);
       searchObj.name = query ?? searchQuery;
-
       await requestData(() => {
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -31,13 +40,15 @@ export function Home() {
           }, 200);
         });
       });
+      setPrevPage(searchObj.page.toString());
     },
-    [page, requestData, searchQuery]
+    [page, searchQuery]
   );
 
   useEffect(() => {
+    if (!page) navigate(updateParam('page', DEFAULT_PAGE.toString()));
     handleSubmit();
-  }, [page]);
+  }, [page, searchParams]);
 
   useEffect(() => {
     const info = results?.data.info;
@@ -54,7 +65,7 @@ export function Home() {
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     stopEvent(event);
-    if (context?.character) context?.closeDetails();
+    deleteDetails();
   };
 
   return (
