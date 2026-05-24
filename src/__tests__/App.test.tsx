@@ -3,22 +3,24 @@ import { beforeEach, describe, expect, vi } from 'vitest';
 import '@testing-library/jest-dom';
 import { charactersResponse } from './__mock__/charactersData';
 import userEvent from '@testing-library/user-event';
-import { ErrorBoundary } from '../components/ErrorBoundary';
 import { KEY_PREV_QUERY, SUCCESS } from '../constants';
 import { AppRoutes } from '../routes/AppRoutes';
-import { MemoryRouter } from 'react-router';
 import type { ApiResponse } from 'rickmortyapi';
 import { requestCharacter, stopEvent } from '../api/utils';
-import { useLocalStorage, useRequest, useUpdateLocation } from '../hooks/hooks';
+import { useAppSelector, useLocalStorage, useRequest, useUpdateLocation } from '../hooks/hooks';
+import { Wrapper } from './__mock__/wrapper';
 
 vi.mock('../hooks/hooks', () => ({
   useRequest: vi.fn(),
   useLocalStorage: vi.fn(),
   useUpdateLocation: vi.fn(),
+  useAppDispatch: vi.fn(),
+  useAppSelector: vi.fn(),
 }));
 vi.mock('../api/utils', () => ({
   requestCharacter: vi.fn(),
   stopEvent: vi.fn(),
+  calculatePages: vi.fn(),
 }));
 const getPrevQuery = vi.spyOn(Storage.prototype, 'getItem');
 // const setPrevQuery = vi.spyOn(Storage.prototype, 'setItem');
@@ -42,7 +44,7 @@ describe('App mocking', async () => {
       searchParams: new URLSearchParams(),
       resetUrl: vi.fn(),
     });
-
+    vi.mocked(useAppSelector).mockReturnValue([])
     return { useRequest, useLocalStorage, useUpdateLocation };
   };
 
@@ -69,11 +71,9 @@ describe('App mocking', async () => {
       });
       await act(async () => {
         render(
-          <ErrorBoundary>
-            <MemoryRouter basename="/">
-              <AppRoutes />
-            </MemoryRouter>
-          </ErrorBoundary>
+          <Wrapper basename="/">
+            <AppRoutes />
+          </Wrapper>
         );
       });
     });
@@ -151,11 +151,9 @@ describe('App mocking', async () => {
       });
       await act(async () => {
         render(
-          <ErrorBoundary>
-            <MemoryRouter basename="/" initialEntries={['/']}>
-              <AppRoutes />
-            </MemoryRouter>
-          </ErrorBoundary>
+          <Wrapper basename="/">
+            <AppRoutes />
+          </Wrapper>
         );
       });
     });

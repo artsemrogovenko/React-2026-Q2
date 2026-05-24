@@ -5,11 +5,23 @@ import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { AppContextType } from '../../app-types';
 import { AppContext } from '../../constants';
+import { Provider } from 'react-redux';
+import { store } from '../../store/store';
 
-export const Wrapper = ({ children }: { children: ReactNode }) => (
+export const Wrapper = ({
+  children,
+  basename = '',
+}: {
+  children: ReactNode;
+  basename?: string;
+}) => (
   <ErrorBoundary>
-    <BrowserRouter>
-      <AppProvider>{children}</AppProvider>
+    <BrowserRouter basename={basename}>
+      <AppProvider>
+        <Provider store={store}>
+          <AppProvider>{children}</AppProvider>
+        </Provider>
+      </AppProvider>
     </BrowserRouter>
   </ErrorBoundary>
 );

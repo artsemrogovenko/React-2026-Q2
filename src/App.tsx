@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { Outlet } from 'react-router';
 import { ErrorButton } from './components/ErrorButton';
 import { useState } from 'react';
+import { FavoritesModal } from './components/FavoritesModal';
 
 function App() {
   const [fall, setFall] = useState<boolean>(false);
@@ -16,6 +17,7 @@ function App() {
       >
         <Header />
         <Outlet />
+        <FavoritesModal />
         <ErrorButton onClick={throwError} />
       </div>
     </div>
