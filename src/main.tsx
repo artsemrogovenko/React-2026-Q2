@@ -5,6 +5,8 @@ import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { AppRoutes } from './routes/AppRoutes.tsx';
 import { BrowserRouter } from 'react-router';
 import { AppProvider } from './AppContext.tsx';
+import { Provider } from 'react-redux';
+import { store } from './store/store.ts';
 
 const rootElement = document.getElementById('root') as Container;
 createRoot(rootElement).render(
@@ -12,7 +14,9 @@ createRoot(rootElement).render(
     <ErrorBoundary>
       <BrowserRouter>
         <AppProvider>
-          <AppRoutes />
+          <Provider store={store}>
+            <AppRoutes />
+          </Provider>
         </AppProvider>
       </BrowserRouter>
     </ErrorBoundary>

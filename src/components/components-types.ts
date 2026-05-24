@@ -37,3 +37,8 @@ export type PaginationProps = {
   isDisabled?: boolean;
   isVisible: boolean;
 };
+
+export type CheckboxProps = {
+  onChange: () => void;
+  isChecked: boolean;
+};

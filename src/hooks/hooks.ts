@@ -3,6 +3,15 @@ import type { ApiResponse } from 'rickmortyapi';
 import { APP_ROUTES, FETCH_ERR_MSG } from '../constants';
 import type { AppStateType } from '../app-types';
 import { useNavigate, useSearchParams } from 'react-router';
+import {
+  type TypedUseSelectorHook,
+  useDispatch,
+  useSelector,
+} from 'react-redux';
+import type { AppDispatch, RootState } from '../store/store';
+
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
 export function useLocalStorage(key: string, initialValue: string) {
   const [storeValue, setStoredValue] = useState(() => {
