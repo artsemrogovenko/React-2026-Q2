@@ -1,5 +1,5 @@
 import type { Character } from 'rickmortyapi';
-import type { ReactNode } from 'react';
+import type { ReactNode, SVGProps } from 'react';
 
 export type CharacterCardProps = {
   character: Character;
@@ -41,4 +41,9 @@ export type PaginationProps = {
 export type CheckboxProps = {
   onChange: () => void;
   isChecked: boolean;
+};
+
+export type IconSvgProps = SVGProps<SVGSVGElement> & {
+  size?: number;
+  currentColor?: string;
 };

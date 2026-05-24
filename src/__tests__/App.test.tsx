@@ -7,7 +7,12 @@ import { KEY_PREV_QUERY, SUCCESS } from '../constants';
 import { AppRoutes } from '../routes/AppRoutes';
 import type { ApiResponse } from 'rickmortyapi';
 import { requestCharacter, stopEvent } from '../api/utils';
-import { useAppSelector, useLocalStorage, useRequest, useUpdateLocation } from '../hooks/hooks';
+import {
+  useAppSelector,
+  useLocalStorage,
+  useRequest,
+  useUpdateLocation,
+} from '../hooks/hooks';
 import { Wrapper } from './__mock__/wrapper';
 
 vi.mock('../hooks/hooks', () => ({
@@ -44,7 +49,7 @@ describe('App mocking', async () => {
       searchParams: new URLSearchParams(),
       resetUrl: vi.fn(),
     });
-    vi.mocked(useAppSelector).mockReturnValue([])
+    vi.mocked(useAppSelector).mockReturnValue([]);
     return { useRequest, useLocalStorage, useUpdateLocation };
   };
 

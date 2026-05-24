@@ -19,6 +19,7 @@ export function AppProvider(props: AppProviderProps) {
     pageNext: null,
     pagePrev: null,
   });
+  const [isDefaultTheme, setIsDefaultTheme] = useState<boolean>(true);
   const { deleteDetails } = useUpdateLocation();
 
   const closeDetails = useCallback(() => {
@@ -40,6 +41,9 @@ export function AppProvider(props: AppProviderProps) {
   const updateQuery = useCallback((value: string) => {
     setQuery(value);
   }, []);
+  const toggleTheme = useCallback(() => {
+    setIsDefaultTheme((prev) => !prev);
+  }, []);
   const values: AppContextType = {
     currentPage,
     updateCurrentPage,
@@ -51,6 +55,8 @@ export function AppProvider(props: AppProviderProps) {
     resetUrl,
     query,
     updateQuery,
+    toggleTheme,
+    isDefaultTheme,
   };
   return (
     <AppContext.Provider value={values}>{props.children}</AppContext.Provider>

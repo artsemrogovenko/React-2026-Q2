@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { SubmitButton } from './SubmitButton';
 import { ClearButton } from './ClearButton';
 import type { ControlsProps } from './controls-types';
 import {
+  AppContext,
   FLEX_STYLE_ROUNDED,
   KEY_PREV_QUERY,
   MAX_SEARCH_LENGTH,
@@ -13,12 +14,15 @@ import { stopEvent } from '../api/utils';
 export function Controls(props: ControlsProps) {
   const [storeValue] = useLocalStorage(KEY_PREV_QUERY, '');
   const [searchQuery, setSearchQuery] = useState(storeValue);
+  const context = useContext(AppContext);
+  const isDefaultTheme = context.isDefaultTheme;
+  const themeStyle = !isDefaultTheme ? 'text-gray-300 font-bold' : '';
 
   const handleSearch = async (
     event: React.SubmitEvent<HTMLFormElement>
   ): Promise<void> => {
     if (event) stopEvent(event);
-    props.onSubmit(searchQuery);
+    return props.onSubmit(searchQuery);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,11 +56,12 @@ export function Controls(props: ControlsProps) {
           type="text"
           maxLength={MAX_SEARCH_LENGTH}
           placeholder="Search Input Field"
-          className="w-full border-2 rounded-l-sm h-[45px] px-4 pr-8"
+          className={`w-full border-2 rounded-l-sm h-[45px] px-4 pr-8 ${themeStyle}`}
           value={searchQuery}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           onClick={(e) => e.stopPropagation()}
+          name="character-name"
         />
         {searchQuery && <ClearButton reset={resetInput} />}
       </div>

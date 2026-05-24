@@ -54,4 +54,6 @@ export type AppContextType = {
   resetUrl: () => void;
   query: string;
   updateQuery: (value: string) => void;
+  toggleTheme: () => void;
+  isDefaultTheme: boolean;
 };

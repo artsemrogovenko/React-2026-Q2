@@ -6,6 +6,8 @@ import { useSelector } from 'react-redux';
 import { hasSelected, toggle } from '../store/favorites-slice';
 import type { RootState } from '../store/store';
 import { Checkbox } from './Checkbox';
+import { useContext } from 'react';
+import { AppContext } from '../constants';
 
 export function CharacterCard(props: CharacterCardProps) {
   const { image, name, species, id } = props.character;
@@ -23,12 +25,17 @@ export function CharacterCard(props: CharacterCardProps) {
     const url = updateParam('details', id.toString());
     navigate(url, { replace: true });
   };
+  const context = useContext(AppContext);
+  const isDefaultTheme = context.isDefaultTheme;
+  const themeStyle = isDefaultTheme
+    ? 'bg-white'
+    : 'bg-gray-800 text-amber-600 hover:text-black';
 
   return (
     <div
       onClick={getDetails}
       data-testid="character-card"
-      className="w-[230px] h-min-[310px] bg-white p-4 rounded-lg shadow-md hover:cursor-pointer hover:bg-amber-200"
+      className={`w-[230px] h-min-[310px] ${themeStyle} p-4 rounded-lg shadow-md hover:cursor-pointer hover:bg-amber-200`}
     >
       <img
         src={image}

@@ -1,5 +1,6 @@
 import { AppTitle } from './AppTitle';
 import { NavLink } from 'react-router';
+import { ThemeSwitch } from './ThemeSwitch';
 
 export function Header() {
   return (
@@ -8,6 +9,7 @@ export function Header() {
       data-testid="header"
     >
       <AppTitle />
+      <ThemeSwitch />
       <NavLink to="/about" className="uppercase text-2xl  ">
         about
       </NavLink>

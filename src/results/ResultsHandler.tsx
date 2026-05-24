@@ -7,7 +7,7 @@ import { ResultsContainer } from './ResultsContainer';
 
 export function ResultsHandler(props: ResultsProps) {
   const { data, loading, error } = props;
-  const founded = Array.isArray(data?.results)  && data?.results.length > 0;
+  const founded = Array.isArray(data?.results) && data?.results.length > 0;
   const { page } = useUpdateLocation();
 
   if (error) {
