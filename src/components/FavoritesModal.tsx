@@ -1,13 +1,15 @@
-import { useContext } from 'react';
+import { useContext, useRef } from 'react';
 import { AppContext } from '../constants';
 import { useAppDispatch, useAppSelector } from '../hooks/hooks';
 import { getFavorites, unselectAll } from '../store/favorites-slice';
 import { MyButton } from './MyButton';
+import { makeCsv } from '../api/utils';
 
 export function FavoritesModal() {
   const dispatch = useAppDispatch();
   const favorites = useAppSelector(getFavorites);
   const count = favorites.length;
+  const link = useRef<HTMLAnchorElement>(null);
 
   const context = useContext(AppContext);
   const isDefaultTheme = context.isDefaultTheme;
@@ -17,7 +19,17 @@ export function FavoritesModal() {
   const unselect = () => {
     dispatch(unselectAll());
   };
+  const download = () => {
+    const blob = makeCsv(favorites);
+    const url = URL.createObjectURL(blob);
 
+    if (link.current) {
+      link.current.href = url;
+      link.current.download = `${count}_items.csv`;
+      link.current.click();
+    }
+    URL.revokeObjectURL(url);
+  };
   if (!favorites.length) return null;
 
   return (
@@ -34,7 +46,12 @@ export function FavoritesModal() {
         onClick={unselect}
         className={`m-0  ${bgStyle}`}
       />
-      <MyButton text="Download" className={`m-0 ${bgStyle}`} />
+      <MyButton
+        text="Download"
+        onClick={download}
+        className={`m-0 ${bgStyle}`}
+      />
+      <a ref={link} target={'_blank'} className="hidden" />
     </div>
   );
 }
