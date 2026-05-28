@@ -45,6 +45,7 @@ export function useUpdateLocation() {
     return {
       page: searchParams.get('page') || null,
       details: searchParams.get('details') || null,
+      name: searchParams.get('name') || null,
     };
   }, [searchParams]);
 

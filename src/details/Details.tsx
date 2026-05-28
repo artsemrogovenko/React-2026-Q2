@@ -59,7 +59,6 @@ export function Details({ character }: { character: Character }) {
           )
         )}
       </div>
-      {/* <CloseDetail /> */}
     </div>
   );
 }

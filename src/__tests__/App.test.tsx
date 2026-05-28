@@ -28,7 +28,6 @@ vi.mock('../api/utils', () => ({
   calculatePages: vi.fn(),
 }));
 const getPrevQuery = vi.spyOn(Storage.prototype, 'getItem');
-// const setPrevQuery = vi.spyOn(Storage.prototype, 'setItem');
 
 describe('App mocking', async () => {
   const commonMocks = async () => {
@@ -92,26 +91,13 @@ describe('App mocking', async () => {
       expect(testButton).toBeInTheDocument();
     });
 
-    //   test('Character missing message', async () => {
-    //     await waitFor(() => {
-    //       expect(screen.queryAllByText(errorMessage).length).greaterThanOrEqual(
-    //         1
-    //       );
-    //     });
-    //   });
-
-    //   test('Query on mounting', async () => {
-    //     await waitFor(() => {
-    //       expect(requestCharacter).toHaveBeenCalledWith({
-    //         name: 'gobo',
-    //         page: 1,
-    //       });
-    //     });
-    //   });
-
-    //   test('Error displayed after mounting', () => {
-    //     expect(screen.getByText(errorMessage)).toBeInTheDocument();
-    //   });
+    test('Character missing message', async () => {
+      await waitFor(() => {
+        expect(screen.queryAllByText(errorMessage).length).greaterThanOrEqual(
+          1
+        );
+      });
+    });
   });
 
   describe('App interaction', async () => {
