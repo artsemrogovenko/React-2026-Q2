@@ -5,14 +5,19 @@ import {
   type CharacterFilter,
   type Info,
 } from 'rickmortyapi';
-import { requestCharacter } from '../api/utils';
+import {
+  getCharacterDetails,
+  getEpisodeDetails,
+  requestCharacter,
+} from '../api/utils';
+import type { CharacterEpisode } from '../app-types';
 
 export const rickMortyApi = createApi({
   reducerPath: 'rickMortyApi',
-  baseQuery: fetchBaseQuery({ baseUrl: '/' }),
+  baseQuery: fetchBaseQuery(),
   endpoints: (builder) => ({
     getCharacters: builder.query<
-      ApiResponse<Info<Character[]>> | null,
+      ApiResponse<Info<Character[]>>,
       CharacterFilter | undefined
     >({
       queryFn: async (filters: CharacterFilter | undefined) => {
@@ -20,7 +25,27 @@ export const rickMortyApi = createApi({
         return { data: response };
       },
     }),
+    getCharacterById: builder.query<Character, string | null>({
+      queryFn: async (id: string | null) => {
+        const response = await getCharacterDetails(Number(id));
+
+        return { data: response };
+      },
+    }),
+    getEpisodesNames: builder.query<
+      ApiResponse<CharacterEpisode | CharacterEpisode[]>,
+      number[]
+    >({
+      queryFn: async (numbers: number[]) => {
+        const response = await getEpisodeDetails(numbers);
+        return { data: response };
+      },
+    }),
   }),
 });
 
-export const { useGetCharactersQuery } = rickMortyApi;
+export const {
+  useGetCharactersQuery,
+  useGetCharacterByIdQuery,
+  useGetEpisodesNamesQuery,
+} = rickMortyApi;

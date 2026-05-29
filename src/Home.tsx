@@ -74,7 +74,7 @@ export function Home() {
         {!isFetching ? (
           <Pagination isVisible={visiblePagination && !isFetching} />
         ) : (
-          <div className="h-[62px] m-[8px] bg-white" />
+          <div className={`h-[62px] m-[8px] bg-[${context?.currentTheme}]`} />
         )}
         <div className="flex justify-center w-full gap-x-[20px]">
           <ResultsHandler
