@@ -31,6 +31,7 @@ export type MyButtonProps = {
 export type ToHomepageProps = {
   className?: string;
   text?: string;
+  handler?: () => void;
 };
 
 export type PaginationProps = {

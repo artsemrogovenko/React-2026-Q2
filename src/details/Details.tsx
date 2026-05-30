@@ -16,14 +16,13 @@ export function Details({ character }: { character: Character }) {
 
   return (
     <div className="flex flex-col  w-full">
-      {' '}
       <RefreshDetails characterId={id} episodesIds={episodesIds} />
       <div
         data-testid="character-details"
-        className={`${FLEX_STYLE_ROUNDED} flex-col w-full min-h-fit gap-y-4 `}
+        className={`${FLEX_STYLE_ROUNDED} flex-col w-full min-h-fit gap-y-4 break-words`}
       >
-        <div className="flex  gap-2">
-          <div className="flex size-1/2 size-max-[412px] rounded-2xl">
+        <div className="flex gap-2">
+          <div className="flex  w-[50%]  rounded-2xl">
             <img src={image} alt={name} className="size-full object-cover" />
           </div>
 

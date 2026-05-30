@@ -20,7 +20,7 @@ export function ResultsHandler(props: ResultsProps) {
   }
   if (loading)
     return (
-      <ResultsContainer>
+      <ResultsContainer style="items-start justify-center">
         <MySpinner />
       </ResultsContainer>
     );

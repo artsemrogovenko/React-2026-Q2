@@ -61,7 +61,7 @@ export function Controls(props: ControlsProps) {
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           onClick={(e) => e.stopPropagation()}
-          name="character-name"
+          name="name"
         />
         {searchQuery && <ClearButton reset={resetInput} />}
       </div>
