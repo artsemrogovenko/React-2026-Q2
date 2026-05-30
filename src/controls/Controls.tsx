@@ -21,6 +21,7 @@ export function Controls(props: ControlsProps) {
   const handleSearch = async (
     event: React.SubmitEvent<HTMLFormElement>
   ): Promise<void> => {
+    event.preventDefault();
     if (event) stopEvent(event);
     return props.onSubmit(searchQuery);
   };

@@ -1,78 +1,87 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, vi } from 'vitest';
 import '@testing-library/jest-dom';
-import { charactersResponse } from './__mock__/charactersData';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { KEY_PREV_QUERY, SUCCESS } from '../constants';
+import type { ApiResponse, Character, Info } from 'rickmortyapi';
+import { beforeEach, describe, expect, vi } from 'vitest';
+import { requestCharacter } from '../api/utils';
+import { DEFAULT_PAGE, KEY_PREV_QUERY, SUCCESS } from '../constants';
 import { AppRoutes } from '../routes/AppRoutes';
-import type { ApiResponse } from 'rickmortyapi';
-import { requestCharacter, stopEvent } from '../api/utils';
-import {
-  useAppSelector,
-  useLocalStorage,
-  useRequest,
-  useUpdateLocation,
-} from '../hooks/hooks';
+import { rickMortyApi, useGetCharactersQuery } from '../services/rickMorty';
+// import { store } from '../store/store';
+import { charactersResponse } from './__mock__/charactersData';
 import { Wrapper } from './__mock__/wrapper';
+import { store } from '../store/store.ts';
 
-vi.mock('../hooks/hooks', () => ({
-  useRequest: vi.fn(),
-  useLocalStorage: vi.fn(),
-  useUpdateLocation: vi.fn(),
-  useAppDispatch: vi.fn(),
-  useAppSelector: vi.fn(),
-}));
-vi.mock('../api/utils', () => ({
-  requestCharacter: vi.fn(),
-  stopEvent: vi.fn(),
-  calculatePages: vi.fn(),
-}));
+vi.mock('../api/utils', async (importOriginal) => {
+  const actual = (await importOriginal()) as typeof import('../api/utils');
+  return {
+    ...actual,
+    requestCharacter: vi.fn(),
+  };
+});
+
+vi.mock('../services/rickMorty', async (importOriginal) => {
+  const actual =
+    (await importOriginal()) as typeof import('../services/rickMorty');
+  return {
+    ...actual,
+    useGetCharactersQuery: vi.fn(),
+  };
+});
+
 const getPrevQuery = vi.spyOn(Storage.prototype, 'getItem');
+const mockSearchParams = {
+  name: 'rick',
+  page: DEFAULT_PAGE,
+};
+const mockResponse: ApiResponse<Info<Character[]>> = {
+  status: SUCCESS,
+  data: charactersResponse,
+  statusMessage: '',
+};
+
+function mockErrorResponse(errorMsg: string) {
+  return {
+    data: undefined,
+    error: {
+      status: 'FETCH_ERROR',
+      error: errorMsg,
+      data: undefined,
+    },
+    isUninitialized: false,
+    isLoading: false,
+    isSuccess: false,
+    isError: true,
+    isFetching: false,
+    refetch: vi.fn(),
+    status: 'rejected' as const,
+  };
+}
+
+const mockRefetch = vi.fn();
 
 describe('App mocking', async () => {
-  const commonMocks = async () => {
-    const { stopEvent } = await import('../api/utils');
-    const { useRequest, useLocalStorage, useUpdateLocation } = await import(
-      '../hooks/hooks'
-    );
-
-    vi.mocked(stopEvent).mockImplementation((event) => event);
-    vi.mocked(useLocalStorage).mockReturnValue([KEY_PREV_QUERY, vi.fn()]);
-    vi.mocked(useUpdateLocation).mockReturnValue({
-      page: null,
-      details: null,
-      updateParam: vi.fn(),
-      removeParam: vi.fn(),
-      navigate: vi.fn(),
-      deleteDetails: vi.fn(),
-      searchParams: new URLSearchParams(),
-      resetUrl: vi.fn(),
-    });
-    vi.mocked(useAppSelector).mockReturnValue([]);
-    return { useRequest, useLocalStorage, useUpdateLocation };
-  };
-
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.clearAllMocks();
   });
+
   describe('App initialization', async () => {
     const errorMessage = 'Bad request - There is nothing here "name=gobo"';
 
     beforeEach(async () => {
       vi.clearAllMocks();
+      const { useGetCharactersQuery } = await import('../services/rickMorty');
+
+      store.dispatch(rickMortyApi.util.resetApiState());
       vi.mocked(getPrevQuery).mockReturnValue('gobo');
       vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(requestCharacter).mockRejectedValue(
+        Promise.reject(new Error(errorMessage)).catch(() => {})
+      );
+      vi.mocked(useGetCharactersQuery).mockReturnValue(
+        mockErrorResponse(errorMessage)
+      );
 
-      const { useRequest } = await commonMocks();
-
-      vi.mocked(useRequest).mockReturnValue({
-        error: errorMessage,
-        isLoading: false,
-        requestData: vi.fn(() =>
-          Promise.reject(new Error(errorMessage)).catch(() => {})
-        ),
-        results: null,
-      });
       await act(async () => {
         render(
           <Wrapper basename="/">
@@ -102,43 +111,18 @@ describe('App mocking', async () => {
 
   describe('App interaction', async () => {
     beforeEach(async () => {
-      vi.mocked(getPrevQuery).mockReturnValue('gobo');
+      vi.clearAllMocks();
+      const { useGetCharactersQuery } = await import('../services/rickMorty');
+      store.dispatch(rickMortyApi.util.resetApiState());
+
+      vi.mocked(getPrevQuery).mockReturnValue('');
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(requestCharacter).mockResolvedValue({
-        data: charactersResponse,
-        status: SUCCESS,
-        statusMessage: 'OK',
-      });
-
-      vi.mocked(stopEvent).mockImplementation((event) => event);
-
-      vi.mocked(useRequest).mockImplementation(() => {
-        return {
-          requestData: async (
-            handlerData: () => Promise<ApiResponse<unknown>>
-          ): Promise<void> => {
-            await handlerData();
-            return;
-          },
-          results: {
-            data: charactersResponse,
-            status: SUCCESS,
-            statusMessage: 'OK',
-          },
-          error: null,
-          isLoading: false,
-        };
-      });
-      vi.mocked(useLocalStorage).mockReturnValue(['', vi.fn()]);
-      vi.mocked(useUpdateLocation).mockReturnValue({
-        page: '1',
-        details: null,
-        updateParam: vi.fn(),
-        removeParam: vi.fn(),
-        navigate: vi.fn(),
-        deleteDetails: vi.fn(),
-        searchParams: new URLSearchParams(),
-        resetUrl: vi.fn(),
+      vi.mocked(requestCharacter).mockResolvedValue(mockResponse);
+      vi.mocked(useGetCharactersQuery).mockReturnValue({
+        data: mockResponse,
+        isFetching: false,
+        error: null,
+        refetch: mockRefetch,
       });
       await act(async () => {
         render(
@@ -171,7 +155,7 @@ describe('App mocking', async () => {
 
       expect(input).toHaveValue(searchValue);
       await waitFor(() => {
-        expect(requestCharacter).toHaveBeenCalledWith({
+        expect(useGetCharactersQuery).toHaveBeenCalledWith({
           name: searchValue,
           page: 1,
         });
@@ -182,6 +166,76 @@ describe('App mocking', async () => {
       const countCards = Number(charactersResponse.results?.length).valueOf();
 
       expect(screen.getAllByTestId('character-card').length).toBe(countCards);
+    });
+  });
+});
+
+describe('Checking general functionality', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const { useGetCharactersQuery } = await import('../services/rickMorty');
+
+    localStorage.setItem(KEY_PREV_QUERY, mockSearchParams.name);
+    vi.mocked(requestCharacter).mockResolvedValue(mockResponse);
+    store.dispatch(rickMortyApi.util.resetApiState());
+    vi.mocked(useGetCharactersQuery).mockReturnValue({
+      data: mockResponse,
+      isFetching: false,
+      error: null,
+      refetch: mockRefetch,
+    });
+    await act(async () => {
+      render(
+        <Wrapper basename="/">
+          <AppRoutes />
+        </Wrapper>
+      );
+    });
+  });
+
+  test('test checkboxes and modal', async () => {
+    const countCards = Number(mockResponse.data.results?.length).valueOf();
+
+    let checkboxes: HTMLInputElement[] = [];
+    await waitFor(() => {
+      checkboxes = screen.getAllByTestId('mark-favorite') as HTMLInputElement[];
+    });
+    expect(checkboxes.every((c) => c.checked)).toBe(false);
+    expect(checkboxes.length).toBe(countCards);
+
+    expect(screen.queryByTestId('favorites-modal')).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      checkboxes.forEach((c) => c.click());
+    });
+
+    expect(screen.queryByTestId('favorites-modal')).toBeInTheDocument();
+    const modal = screen.queryByTestId('favorites-modal') as HTMLDivElement;
+    expect(modal).toHaveTextContent(`${countCards} items selected`);
+
+    const unselect = screen.getByRole('button', { name: /Unselect all/i });
+    act(() => unselect.click());
+    expect(modal).not.toBeInTheDocument();
+  });
+
+  test('Test refresh button', async () => {
+    // const dispatchSpy = vi.spyOn(store, 'dispatch');
+
+    const refreshButtons = screen.getAllByTestId('refresh-page');
+    expect(refreshButtons.length).toBeGreaterThan(0);
+    await act(async () => {
+      refreshButtons[0].click();
+    });
+    await waitFor(() => {
+      // expect(dispatchSpy).toHaveBeenCalledWith(
+      //   rickMortyApi.util.invalidateTags([
+      //     { type: 'Characters', id: JSON.stringify(mockSearchParams) },
+      //   ])
+      // );
+      expect(useGetCharactersQuery).toHaveBeenCalledTimes(2);
     });
   });
 });

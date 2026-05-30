@@ -3,8 +3,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import autoprefixer from 'autoprefixer';
+import { playwright } from '@vitest/browser-playwright';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
@@ -17,6 +17,11 @@ export default defineConfig({
   resolve: { preserveSymlinks: true },
   base: './',
   test: {
+    browser: {
+      provider: playwright(),
+      enabled: false,
+      instances: [{ browser: 'chromium' }],
+    },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx,ts,tsx}'],

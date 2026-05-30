@@ -34,7 +34,11 @@ export function Home() {
     async (query?: string): Promise<void> => {
       const searchObj = { name: '', page: DEFAULT_PAGE };
       if (query !== undefined) setSearchQuery(query);
-      searchObj.page = page ? Number(page) : Number(prevPage);
+      searchObj.page = page
+        ? Number(page)
+        : Number(prevPage)
+          ? Number(prevPage)
+          : DEFAULT_PAGE;
       searchObj.name = query ?? searchQuery;
       setPrevPage(searchObj.page.toString());
     },
@@ -42,9 +46,13 @@ export function Home() {
   );
 
   useEffect(() => {
-    if (!page) navigate(updateParam('page', DEFAULT_PAGE.toString()));
     handleSubmit();
-  }, [page, searchParams]);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!page && !prevPage)
+      navigate(updateParam('page', DEFAULT_PAGE.toString()));
+  }, []);
 
   useEffect(() => {
     const info = results?.data.info;
