@@ -12,9 +12,12 @@ import {
 } from '../api/utils';
 import type { CharacterEpisode } from '../app-types';
 
+const TTL = import.meta.env.VITE_TTL;
+
 export const rickMortyApi = createApi({
   reducerPath: 'rickMortyApi',
   baseQuery: fetchBaseQuery(),
+  keepUnusedDataFor: TTL,
   tagTypes: ['Characters', 'Details', 'Episodes'],
   endpoints: (builder) => ({
     getCharacters: builder.query<

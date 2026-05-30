@@ -11,7 +11,7 @@ export const CrossedOut = () => {
   );
   return (
     <svg
-      className="size-[50lvh] self-center-safe"
+      className="max-h-[50lvh] self-center-safe"
       fill={fill.color}
       viewBox="0 0 30 30"
       xmlns="http://www.w3.org/2000/svg"
