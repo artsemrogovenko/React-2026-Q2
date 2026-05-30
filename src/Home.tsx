@@ -72,7 +72,10 @@ export function Home() {
       >
         <Controls onSubmit={handleSubmit} />
         {!isFetching ? (
-          <Pagination isVisible={visiblePagination && !isFetching} />
+          <Pagination
+            isVisible={visiblePagination && !isFetching}
+            searchParams={{ name: searchQuery, page: Number(prevPage) }}
+          />
         ) : (
           <div className={`h-[62px] m-[8px] bg-[${context?.currentTheme}]`} />
         )}
@@ -85,7 +88,10 @@ export function Home() {
           {details && <DetailsHandler />}
         </div>
       </div>
-      <Pagination isVisible={visiblePagination && !isFetching} />
+      <Pagination
+        isVisible={visiblePagination && !isFetching}
+        searchParams={{ name: searchQuery, page: Number(prevPage) }}
+      />
     </>
   );
 }

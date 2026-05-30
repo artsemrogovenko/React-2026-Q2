@@ -15,6 +15,7 @@ import type { CharacterEpisode } from '../app-types';
 export const rickMortyApi = createApi({
   reducerPath: 'rickMortyApi',
   baseQuery: fetchBaseQuery(),
+  tagTypes: ['Characters', 'Details', 'Episodes'],
   endpoints: (builder) => ({
     getCharacters: builder.query<
       ApiResponse<Info<Character[]>>,
@@ -24,6 +25,10 @@ export const rickMortyApi = createApi({
         const response = await requestCharacter(filters);
         return { data: response };
       },
+      providesTags: (_result, _error, arg) => [
+        { type: 'Characters', id: JSON.stringify(arg) },
+        'Characters',
+      ],
     }),
     getCharacterById: builder.query<Character, string | null>({
       queryFn: async (id: string | null) => {
@@ -31,6 +36,8 @@ export const rickMortyApi = createApi({
 
         return { data: response };
       },
+      providesTags: (_result, _error, arg) =>
+        arg ? [{ type: 'Details', id: arg }, 'Details'] : ['Details'],
     }),
     getEpisodesNames: builder.query<
       ApiResponse<CharacterEpisode | CharacterEpisode[]>,
@@ -40,6 +47,16 @@ export const rickMortyApi = createApi({
         const response = await getEpisodeDetails(numbers);
         return { data: response };
       },
+      providesTags: (_result, _error, arg) =>
+        arg
+          ? [
+              {
+                type: 'Episodes',
+                id: arg.map((id) => String(id)).join(','),
+              },
+              'Episodes',
+            ]
+          : ['Episodes'],
     }),
   }),
 });

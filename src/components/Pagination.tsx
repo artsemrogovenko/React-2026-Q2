@@ -6,6 +6,8 @@ import { stopEvent } from '../api/utils';
 import { useLocalStorage, useUpdateLocation } from '../hooks/hooks';
 import { useNavigate } from 'react-router';
 import { PageIndicator } from './PageIndicator';
+import { useDispatch } from 'react-redux';
+import { rickMortyApi } from '../services/rickMorty';
 
 export function Pagination(props: PaginationProps) {
   const navigate = useNavigate();
@@ -22,6 +24,17 @@ export function Pagination(props: PaginationProps) {
   const isDisabledPrev = pagePrev === null;
   const isDisabledNext = pagePrev === pageNext || pageNext === null;
 
+  const dispatch = useDispatch();
+  const handleUpdate = () => {
+    dispatch(
+      rickMortyApi.util.invalidateTags([
+        {
+          type: 'Characters',
+          id: JSON.stringify(props.searchParams),
+        },
+      ])
+    );
+  };
   const handleStep = (
     event: React.MouseEvent<HTMLButtonElement>,
     action: 'Prev' | 'Next'
@@ -61,6 +74,7 @@ export function Pagination(props: PaginationProps) {
       }
       onClick={stopEvent}
     >
+      <MyButton text="Refresh" onClick={handleUpdate} />
       <MyButton
         text="Prev"
         isDisabled={isDisabledPrev}

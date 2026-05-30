@@ -74,6 +74,7 @@ export function useUpdateLocation() {
     updateParam,
     page: params.page,
     details: params.details,
+    name: params.name,
     removeParam,
     navigate,
     deleteDetails,
