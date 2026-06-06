@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Character, Episode } from 'rickmortyapi';
+import type { Episode } from 'rickmortyapi';
 
 export type AppStateType<T> = {
   results: T | null;
@@ -45,10 +45,9 @@ export type SearchObj = {
 
 export type AppContextType = {
   currentPage: number;
-  character: Character | undefined;
+  currentTheme: string;
   pages: CalculatedPages;
   updateCurrentPage: (value: number) => void;
-  updateCharacter: (value: Character | undefined) => void;
   closeDetails: () => void;
   updatePages: (value: CalculatedPages) => void;
   resetUrl: () => void;

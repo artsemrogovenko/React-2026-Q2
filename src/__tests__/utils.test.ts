@@ -3,8 +3,8 @@ import {
   calculatePages,
   ejectEpisodesIds,
   getCharacterDetails,
-  showEpisodesNames,
   requestCharacter,
+  showEpisodesNames,
 } from '../api/utils';
 import {
   API_URL,
@@ -21,7 +21,7 @@ import {
   pageWithSearch,
   secondPageResponse,
 } from './__mock__/charactersData';
-import type { Character, ApiResponse } from 'rickmortyapi';
+import type { ApiResponse, Character } from 'rickmortyapi';
 import { episodesResponse } from './__mock__/episodeData';
 import { useLocalStorage, useRequest } from '../hooks/hooks';
 

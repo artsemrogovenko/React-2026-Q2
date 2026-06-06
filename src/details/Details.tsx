@@ -1,38 +1,28 @@
 import { type Character } from 'rickmortyapi';
 import { DescriptionItem } from './DescriptionItem.tsx';
-import {
-  ejectEpisodesIds,
-  getEpisodeDetails,
-  showEpisodesNames,
-} from '../api/utils.ts';
-import { useEffect } from 'react';
+import { ejectEpisodesIds, showEpisodesNames } from '../api/utils.ts';
 import { MySpinner } from '../components/Loader.tsx';
 import { FLEX_STYLE_ROUNDED } from '../constants.ts';
-import type { CharacterEpisode } from '../app-types.ts';
-import { useRequest } from '../hooks/hooks.ts';
 import { Indicator } from './Indicator.tsx';
+import { useGetEpisodesNamesQuery } from '../services/rickMorty.ts';
+import { RefreshDetails } from '../components/RefreshDetails.tsx';
 
 export function Details({ character }: { character: Character }) {
-  const { isLoading, requestData, results } = useRequest<
-    CharacterEpisode | CharacterEpisode[]
-  >();
-
-  const { episode, gender, image, location, name, species, status, type } =
+  const { episode, gender, image, location, name, species, status, type, id } =
     character;
 
-  useEffect(() => {
-    const episodesIds = ejectEpisodesIds(episode);
-    requestData(() => getEpisodeDetails(episodesIds));
-  }, [episode]);
+  const episodesIds = ejectEpisodesIds(episode);
+  const { data: results, isFetching } = useGetEpisodesNamesQuery(episodesIds);
 
   return (
     <div className="flex flex-col  w-full">
+      <RefreshDetails characterId={id} episodesIds={episodesIds} />
       <div
         data-testid="character-details"
-        className={`${FLEX_STYLE_ROUNDED} flex-col w-full min-h-fit gap-y-4 `}
+        className={`${FLEX_STYLE_ROUNDED} flex-col w-full min-h-fit gap-y-4 break-words`}
       >
-        <div className="flex  gap-2">
-          <div className="flex size-1/2 size-max-[412px] rounded-2xl">
+        <div className="flex gap-2">
+          <div className="flex  w-[50%]  rounded-2xl">
             <img src={image} alt={name} className="size-full object-cover" />
           </div>
 
@@ -48,10 +38,10 @@ export function Details({ character }: { character: Character }) {
             </div>
           </div>
         </div>
-        {isLoading ? (
+        {isFetching ? (
           <MySpinner />
         ) : (
-          results !== null &&
+          results &&
           DescriptionItem(
             'Episodes:',
             showEpisodesNames(results.data),
@@ -59,7 +49,6 @@ export function Details({ character }: { character: Character }) {
           )
         )}
       </div>
-      {/* <CloseDetail /> */}
     </div>
   );
 }

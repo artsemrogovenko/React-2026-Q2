@@ -30,7 +30,7 @@ export function FavoritesModal() {
     }
     URL.revokeObjectURL(url);
   };
-  if (!favorites.length) return null;
+  if (!count) return null;
 
   return (
     <div

@@ -10,6 +10,8 @@ import {
   type CharacterFilter,
   type Info,
 } from 'rickmortyapi';
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
+import type { SerializedError } from '@reduxjs/toolkit/react';
 
 export async function requestCharacter(
   filter?: CharacterFilter
@@ -19,7 +21,7 @@ export async function requestCharacter(
     const queryParams = new URLSearchParams();
 
     Object.entries(filter).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
+      if (value) {
         queryParams.append(key, String(value).trim());
       }
     });
@@ -52,7 +54,6 @@ export async function requestCharacter(
 }
 
 export function stopEvent<T extends Event | React.SyntheticEvent>(event: T): T {
-  // event.preventDefault();
   event.stopPropagation();
   return event;
 }
@@ -140,4 +141,29 @@ export function formatData(characters: Character[]): string {
     .map((character) => Object.values(character).join(';'))
     .join('\n');
   return `${header}\n${rows}`;
+}
+
+export function getErrorMessage(error: unknown): string | null {
+  if (error === null) return null;
+  if (typeof error === 'string') return error;
+  if (typeof error === 'object' && 'error' in error)
+    return error?.error as string;
+  if (error instanceof Error) return error.message;
+
+  if (typeof error === 'object') {
+    if ('status' in error && 'data' in error) {
+      const fetchError = error as FetchBaseQueryError;
+      if (typeof fetchError.data === 'string') return fetchError.data;
+      if (typeof fetchError.data === 'object' && fetchError.data !== null) {
+        return (
+          (fetchError.data as { message?: string }).message || 'Unknown error'
+        );
+      }
+      return `${fetchError.status}`;
+    }
+    if ('message' in error) {
+      return (error as SerializedError).message || 'Unknown error';
+    }
+  }
+  return null;
 }

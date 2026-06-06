@@ -3,34 +3,23 @@ import { NOT_FOUND_DETAIL } from '../constants.ts';
 import { Details } from './Details.tsx';
 import { DetailsBlock } from './DetailsBlock.tsx';
 import { MySpinner } from '../components/Loader.tsx';
-import { useCallback, useEffect, useState } from 'react';
-import { getCharacterDetails } from '../api/utils.ts';
+import { useEffect, useState } from 'react';
+import { getErrorMessage } from '../api/utils.ts';
 import { useUpdateLocation } from '../hooks/hooks.ts';
 import type { Character } from 'rickmortyapi';
+import { useGetCharacterByIdQuery } from '../services/rickMorty.ts';
 
 export function DetailsHandler() {
   const { details } = useUpdateLocation();
-  const [isFetchDetails, setIsFetchDetails] = useState<boolean>(false);
   const [character, setCharacter] = useState<Character | null>(null);
-
-  const handleDetails = useCallback(async (): Promise<void> => {
-    setIsFetchDetails(true);
-    try {
-      const detailCharacter = await getCharacterDetails(Number(details));
-      setCharacter(detailCharacter);
-    } catch {
-      setCharacter(null);
-    }
-    setIsFetchDetails(false);
-  }, [details]);
+  const { data, isFetching, error } = useGetCharacterByIdQuery(details);
 
   useEffect(() => {
-    if (details) {
-      handleDetails();
-    }
-  }, [details]);
+    setCharacter(data ?? null);
+  }, [data]);
 
-  if (isFetchDetails)
+  const errorMsg = getErrorMessage(error) ?? NOT_FOUND_DETAIL;
+  if (isFetching)
     return (
       <DetailsBlock>
         <MySpinner />
@@ -45,7 +34,7 @@ export function DetailsHandler() {
   }
   return (
     <DetailsBlock>
-      <NotFound reason={NOT_FOUND_DETAIL} hideButton={true} />
+      <NotFound reason={errorMsg} hideButton={true} />
     </DetailsBlock>
   );
 }

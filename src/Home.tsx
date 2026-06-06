@@ -8,11 +8,11 @@ import {
   KEY_PREV_PAGE,
   KEY_PREV_QUERY,
 } from './constants';
-import { calculatePages, requestCharacter, stopEvent } from './api/utils';
+import { calculatePages, getErrorMessage, stopEvent } from './api/utils';
 import { DetailsHandler } from './details/DetailsHandler';
-import { useLocalStorage, useRequest, useUpdateLocation } from './hooks/hooks';
-import { type Character, type Info } from 'rickmortyapi';
+import { useLocalStorage, useUpdateLocation } from './hooks/hooks';
 import { Pagination } from './components/Pagination';
+import { useGetCharactersQuery } from './services/rickMorty';
 
 export function Home() {
   const [searchQuery, setSearchQuery] = useLocalStorage(KEY_PREV_QUERY, '');
@@ -20,35 +20,39 @@ export function Home() {
     KEY_PREV_PAGE,
     DEFAULT_PAGE.toString()
   );
-  const { results, isLoading, error, requestData } =
-    useRequest<Info<Character[]>>();
 
   const context = useContext(AppContext);
   const { page, details, updateParam, navigate, searchParams, deleteDetails } =
     useUpdateLocation();
+  const {
+    data: results,
+    isFetching,
+    error,
+  } = useGetCharactersQuery({ name: searchQuery, page: Number(prevPage) });
 
   const handleSubmit = useCallback(
     async (query?: string): Promise<void> => {
       const searchObj = { name: '', page: DEFAULT_PAGE };
       if (query !== undefined) setSearchQuery(query);
-      searchObj.page = page ? Number(page) : Number(prevPage);
+      searchObj.page = page
+        ? Number(page)
+        : Number(prevPage)
+          ? Number(prevPage)
+          : DEFAULT_PAGE;
       searchObj.name = query ?? searchQuery;
-      await requestData(() => {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            resolve(requestCharacter(searchObj));
-          }, 200);
-        });
-      });
       setPrevPage(searchObj.page.toString());
     },
     [page, searchQuery]
   );
 
   useEffect(() => {
-    if (!page) navigate(updateParam('page', DEFAULT_PAGE.toString()));
     handleSubmit();
-  }, [page, searchParams]);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!page && !prevPage)
+      navigate(updateParam('page', DEFAULT_PAGE.toString()));
+  }, []);
 
   useEffect(() => {
     const info = results?.data.info;
@@ -67,7 +71,7 @@ export function Home() {
     stopEvent(event);
     deleteDetails();
   };
-
+  const errorMsg = getErrorMessage(error);
   return (
     <>
       <div
@@ -75,21 +79,27 @@ export function Home() {
         onClick={handleClick}
       >
         <Controls onSubmit={handleSubmit} />
-        {!isLoading ? (
-          <Pagination isVisible={visiblePagination && !isLoading} />
+        {!isFetching ? (
+          <Pagination
+            isVisible={visiblePagination && !isFetching}
+            searchParams={{ name: searchQuery, page: Number(prevPage) }}
+          />
         ) : (
-          <div className="h-[62px] m-[8px] bg-white" />
+          <div className={`h-[62px] m-[8px] bg-[${context?.currentTheme}]`} />
         )}
         <div className="flex justify-center w-full gap-x-[20px]">
           <ResultsHandler
-            data={results && results.data}
-            error={error}
-            loading={isLoading}
+            data={results ? results.data : null}
+            error={errorMsg}
+            loading={isFetching}
           />
           {details && <DetailsHandler />}
         </div>
       </div>
-      <Pagination isVisible={visiblePagination && !isLoading} />
+      <Pagination
+        isVisible={visiblePagination && !isFetching}
+        searchParams={{ name: searchQuery, page: Number(prevPage) }}
+      />
     </>
   );
 }

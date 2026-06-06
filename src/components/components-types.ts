@@ -31,11 +31,16 @@ export type MyButtonProps = {
 export type ToHomepageProps = {
   className?: string;
   text?: string;
+  handler?: () => void;
 };
 
 export type PaginationProps = {
   isDisabled?: boolean;
   isVisible: boolean;
+  searchParams: {
+    name: string;
+    page: number;
+  };
 };
 
 export type CheckboxProps = {

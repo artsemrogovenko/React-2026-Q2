@@ -21,6 +21,7 @@ export function Controls(props: ControlsProps) {
   const handleSearch = async (
     event: React.SubmitEvent<HTMLFormElement>
   ): Promise<void> => {
+    event.preventDefault();
     if (event) stopEvent(event);
     return props.onSubmit(searchQuery);
   };
@@ -61,7 +62,7 @@ export function Controls(props: ControlsProps) {
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           onClick={(e) => e.stopPropagation()}
-          name="character-name"
+          name="name"
         />
         {searchQuery && <ClearButton reset={resetInput} />}
       </div>

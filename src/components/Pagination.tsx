@@ -4,12 +4,12 @@ import type { PaginationProps } from './components-types';
 import { AppContext, DEFAULT_PAGE, KEY_PREV_PAGE } from '../constants';
 import { stopEvent } from '../api/utils';
 import { useLocalStorage, useUpdateLocation } from '../hooks/hooks';
-import { useNavigate } from 'react-router';
 import { PageIndicator } from './PageIndicator';
+import { useDispatch } from 'react-redux';
+import { rickMortyApi } from '../services/rickMorty';
 
 export function Pagination(props: PaginationProps) {
-  const navigate = useNavigate();
-  const { isVisible } = props;
+  const { isVisible, searchParams } = props;
   const context = useContext(AppContext);
   const [, setStorageValue] = useLocalStorage(KEY_PREV_PAGE, '');
   const updatePrevPage = (value: string) => setStorageValue(value);
@@ -18,10 +18,21 @@ export function Pagination(props: PaginationProps) {
     pageNext: null,
     pagePrev: null,
   };
-  const { updateParam, page } = useUpdateLocation();
+  const { updateParam, page, navigate } = useUpdateLocation();
   const isDisabledPrev = pagePrev === null;
   const isDisabledNext = pagePrev === pageNext || pageNext === null;
 
+  const dispatch = useDispatch();
+  const handleUpdate = () => {
+    dispatch(
+      rickMortyApi.util.invalidateTags([
+        {
+          type: 'Characters',
+          id: JSON.stringify(props.searchParams),
+        },
+      ])
+    );
+  };
   const handleStep = (
     event: React.MouseEvent<HTMLButtonElement>,
     action: 'Prev' | 'Next'
@@ -53,7 +64,7 @@ export function Pagination(props: PaginationProps) {
     }
     navigate(url);
   };
-  const pageCurrent = page ? page : '';
+  const pageCurrent = page ? page : searchParams.page.toString();
   return (
     <div
       className={
@@ -61,6 +72,11 @@ export function Pagination(props: PaginationProps) {
       }
       onClick={stopEvent}
     >
+      <MyButton
+        text="Refresh"
+        onClick={handleUpdate}
+        data-testid="refresh-page"
+      />
       <MyButton
         text="Prev"
         isDisabled={isDisabledPrev}

@@ -4,8 +4,7 @@ import type {
   AppProviderProps,
   CalculatedPages,
 } from './app-types';
-import type { Character } from 'rickmortyapi';
-import { APP_ROUTES, AppContext, DEFAULT_PAGE } from './constants';
+import { APP_ROUTES, AppContext, DARK, DEFAULT_PAGE, WHITE } from './constants';
 import { useNavigate } from 'react-router';
 import { useUpdateLocation } from './hooks/hooks';
 
@@ -14,23 +13,19 @@ export function AppProvider(props: AppProviderProps) {
 
   const [query, setQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(DEFAULT_PAGE);
-  const [character, setCharacter] = useState<Character | undefined>(undefined);
   const [pages, setPages] = useState<CalculatedPages>({
     pageNext: null,
     pagePrev: null,
   });
   const [isDefaultTheme, setIsDefaultTheme] = useState<boolean>(true);
+  const [currentTheme, setCurrentTheme] = useState<string>(WHITE);
   const { deleteDetails } = useUpdateLocation();
 
   const closeDetails = useCallback(() => {
-    // setCharacter(undefined);
     deleteDetails();
   }, []);
   const updateCurrentPage = useCallback((value: number) => {
     setCurrentPage(value);
-  }, []);
-  const updateCharacter = useCallback((value: Character | undefined) => {
-    setCharacter(value);
   }, []);
   const updatePages = useCallback((value: CalculatedPages) => {
     setPages((prev) => ({ ...prev, ...value }));
@@ -43,12 +38,12 @@ export function AppProvider(props: AppProviderProps) {
   }, []);
   const toggleTheme = useCallback(() => {
     setIsDefaultTheme((prev) => !prev);
+    setCurrentTheme(() => (isDefaultTheme ? WHITE : DARK));
   }, []);
   const values: AppContextType = {
     currentPage,
     updateCurrentPage,
-    character,
-    updateCharacter,
+    currentTheme,
     closeDetails,
     pages,
     updatePages,

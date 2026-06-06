@@ -20,13 +20,11 @@ export const KEY_PREV_QUERY = 'prevSearch';
 
 const DEFAULT_CONTEXT = {
   currentPage: DEFAULT_PAGE,
-  character: undefined,
   pages: {
     pageNext: null,
     pagePrev: null,
   },
   updateCurrentPage: () => {},
-  updateCharacter: () => {},
   closeDetails: () => {},
   updatePages: () => {},
   resetUrl: () => {},
@@ -34,6 +32,7 @@ const DEFAULT_CONTEXT = {
   updateQuery: () => {},
   toggleTheme: () => {},
   isDefaultTheme: true,
+  currentTheme: '',
 };
 
 export const AppContext = createContext<AppContextType>(DEFAULT_CONTEXT);
@@ -48,3 +47,4 @@ export const APP_ROUTES = {
 
 export const BLACK = '#000000';
 export const WHITE = '#ffffff';
+export const DARK = '#2c2d32';
