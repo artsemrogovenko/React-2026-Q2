@@ -29,7 +29,7 @@ export interface ProfileType {
   age: string;
   email: string;
   password: string;
-  gender: Gender | null;
+  gender: Gender | string;
   picture: string;
   country: string;
 }

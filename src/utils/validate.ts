@@ -42,7 +42,7 @@ export const formSchema = z
       message: 'repeat your password',
     }),
     gender: z.string().refine(
-      (val): val is Gender => {
+      (val) => {
         return Genders.includes(val as Gender);
       },
       {
@@ -67,11 +67,36 @@ export const formSchema = z
     }
   });
 
-export const uncontroledShcema = formSchema.extend({
-  picture: z
-    .file()
-    .min(1, { message: 'avatar is required' })
-    .mime(['image/png', 'image/jpeg'], { message: 'Only JPEG and PNG' }),
+const baseSchema = z.object({
+  name: formSchema.shape.name,
+  age: formSchema.shape.age,
+  email: formSchema.shape.email,
+  password: formSchema.shape.password,
+  repeat: formSchema.shape.repeat,
+  gender: formSchema.shape.gender,
+  country: formSchema.shape.country,
 });
+
+export const uncontroledShcema = baseSchema
+  .extend({
+    picture: z
+      .instanceof(File)
+      .refine((file) => file && file.size > 0, {
+        message: 'avatar is required',
+      })
+      .refine(
+        (file) => file && ['image/png', 'image/jpeg'].includes(file.type),
+        { message: 'Only JPEG and PNG' }
+      ),
+  })
+  .superRefine(({ password, repeat }, ctx) => {
+    if (repeat !== password) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['repeat'],
+        message: 'should match the password',
+      });
+    }
+  });
 
 export type TFormSchema = z.infer<typeof formSchema>;

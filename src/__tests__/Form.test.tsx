@@ -145,7 +145,7 @@ describe('Testing Requirements / Unit Testing', () => {
     await user.click(checkbox);
     await user.click(button);
 
-    expect(screen.getAllByTestId('errorTip').length).toBe(wrongData.length - 1);
+    expect(screen.getAllByTestId('errorTip').length).toBe(wrongData.length);
   });
 
   test('Test uncontrolled validation pass', async () => {
