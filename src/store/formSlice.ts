@@ -1,27 +1,24 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { ProfileType } from '../components/types';
 
-const initialState: ProfileType = {
-  age: '',
-  name: '',
-  email: '',
-  password: '',
-  gender: null,
-  picture: '',
-  country: '',
+interface ProfilesState {
+  profiles: ProfileType[];
+}
+
+const initialState: ProfilesState = {
+  profiles: [],
 };
 
 export const formSlice = createSlice({
   name: 'form',
   initialState,
   reducers: {
-    setData: (state, action: PayloadAction<ProfileType>) => ({
-      ...state,
-      ...action.payload,
-    }),
+    setData: (state, action: PayloadAction<ProfileType>) => {
+      state.profiles.push(action.payload);
+    },
   },
   selectors: {
-    getData: (state) => state,
+    getData: (state) => state.profiles,
   },
 });
 

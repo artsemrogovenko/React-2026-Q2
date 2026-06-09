@@ -1,9 +1,9 @@
 import { type SyntheticEvent, useState } from 'react';
 import Modal from './components/Modal';
 import { MyButton } from './components/MyButton';
-import Profile from './components/Profile';
 import type { FormType } from './components/types';
 import { BACKDROP_ID } from './constants';
+import ProfilesContainer from './components/ProfilesContainer';
 
 export default function App() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -49,7 +49,7 @@ export default function App() {
           onKeyDown={handleKeyDown}
         />
       </div>
-      <Profile />
+      <ProfilesContainer />
     </div>
   );
 }

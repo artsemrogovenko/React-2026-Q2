@@ -1,10 +1,10 @@
 import noImage from '../assets/no-image.svg';
 import { Fragment } from 'react/jsx-runtime';
-import { useAppSelector } from '../hooks/hooks.ts';
 import componentStyle from './component.module.css';
+import type { ProfileType } from './types.ts';
 
-export default function Profile() {
-  const formData = useAppSelector((state) => state.form);
+export default function Profile(props: ProfileType) {
+  const formData = props;
 
   const fields = Object.entries(formData)
     .filter(([k]) => k !== 'picture')
