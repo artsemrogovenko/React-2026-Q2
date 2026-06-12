@@ -4,27 +4,27 @@
 
 ### Interaction A: Sort countries
 
-- **Commit duration**: \_\_\_ s
-- **Render duration**: \_\_\_ ms
-- **Screenshot**: ![screenshot](image.png)
+- **Commit duration**: 3s
+- **Render duration**: 1780.1ms
+- **Screenshot**: ![screenshot](screenshots\baseline\change-year.PNG)
 
 ### Interaction B: Search countries
 
-- **Commit duration**: \_\_\_ s
-- **Render duration**: \_\_\_ ms
-- **Screenshot**: ![screenshot](image.png)
+- **Commit duration**: 1.9s
+- **Render duration**: 105.6ms
+- **Screenshot**: ![screenshot](screenshots\baseline\search-countries.PNG)
 
 ### Interaction C: Change year
 
-- **Commit duration**: \_\_\_ s
-- **Render duration**: \_\_\_ ms
-- **Screenshot**: ![screenshot](image.png)
+- **Commit duration**: 3.9s
+- **Render duration**: 139.8ms
+- **Screenshot**: ![screenshot](screenshots\baseline\sort-countries.PNG)
 
 ### Interaction D: Toggle column
 
-- **Commit duration**: \_\_\_ s
-- **Render duration**: \_\_\_ ms
-- **Screenshot**: ![screenshot](image.png)
+- **Commit duration**: 1.4s
+- **Render duration**: 129.7ms
+- **Screenshot**: ![screenshot](screenshots\baseline\toggle-cement.PNG)
 
 ## Optimized Measurements
 
