@@ -4,7 +4,7 @@ import App from '../App';
 import { About } from '../pages/About';
 import { APP_ROUTES } from '../constants';
 import { DetailsHandler } from '../details/DetailsHandler';
-import { Home } from '../Home';
+import { Home } from '../pages/Home';
 
 export function AppRoutes() {
   return (

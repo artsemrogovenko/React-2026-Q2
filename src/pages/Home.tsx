@@ -1,18 +1,18 @@
-import './App.css';
+import '../App.css';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
-import { Controls } from './controls/Controls';
-import { ResultsHandler } from './results/ResultsHandler';
+import { Controls } from '../controls/Controls';
+import { ResultsHandler } from '../results/ResultsHandler';
 import {
   AppContext,
   DEFAULT_PAGE,
   KEY_PREV_PAGE,
   KEY_PREV_QUERY,
-} from './constants';
-import { calculatePages, getErrorMessage, stopEvent } from './api/utils';
-import { DetailsHandler } from './details/DetailsHandler';
-import { useLocalStorage, useUpdateLocation } from './hooks/hooks';
-import { Pagination } from './components/Pagination';
-import { useGetCharactersQuery } from './services/rickMorty';
+} from '../constants';
+import { calculatePages, getErrorMessage, stopEvent } from '../api/utils';
+import { DetailsHandler } from '../details/DetailsHandler';
+import { useLocalStorage, useUpdateLocation } from '../hooks/hooks';
+import { Pagination } from '../components/Pagination';
+import { useGetCharactersQuery } from '../services/rickMorty';
 
 export function Home() {
   const [searchQuery, setSearchQuery] = useLocalStorage(KEY_PREV_QUERY, '');

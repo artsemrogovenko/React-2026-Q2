@@ -1,5 +1,5 @@
 import { ToHomepageButton } from '../components/ToHomepageButton';
-import { CrossedOut } from './CrossedOut';
+import { CrossedOut } from '../components/CrossedOut';
 import type { NotFoundProps } from './pages-types';
 
 export const NotFound = (props: NotFoundProps) => {

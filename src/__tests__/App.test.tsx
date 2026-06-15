@@ -7,10 +7,9 @@ import { requestCharacter } from '../api/utils';
 import { DEFAULT_PAGE, KEY_PREV_QUERY, SUCCESS } from '../constants';
 import { AppRoutes } from '../routes/AppRoutes';
 import { rickMortyApi, useGetCharactersQuery } from '../services/rickMorty';
-// import { store } from '../store/store';
+import { store } from '../store/store';
 import { charactersResponse } from './__mock__/charactersData';
 import { Wrapper } from './__mock__/wrapper';
-import { store } from '../store/store.ts';
 
 vi.mock('../api/utils', async (importOriginal) => {
   const actual = (await importOriginal()) as typeof import('../api/utils');
