@@ -62,7 +62,7 @@ export function Pagination(props: PaginationProps) {
       default:
         break;
     }
-    navigate(url);
+    navigate.push(url);
   };
   const pageCurrent = page ? page : searchParams.page.toString();
   return (

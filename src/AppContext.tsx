@@ -1,16 +1,15 @@
+'use client';
+
 import { useCallback, useState } from 'react';
 import type {
   AppContextType,
   AppProviderProps,
   CalculatedPages,
 } from './app-types';
-import { APP_ROUTES, AppContext, DARK, DEFAULT_PAGE, WHITE } from './constants';
-import { useNavigate } from 'react-router';
+import { AppContext, DARK, DEFAULT_PAGE, WHITE } from './constants';
 import { useUpdateLocation } from './hooks/hooks';
 
 export function AppProvider(props: AppProviderProps) {
-  const navigate = useNavigate();
-
   const [query, setQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(DEFAULT_PAGE);
   const [pages, setPages] = useState<CalculatedPages>({
@@ -19,7 +18,7 @@ export function AppProvider(props: AppProviderProps) {
   });
   const [isDefaultTheme, setIsDefaultTheme] = useState<boolean>(true);
   const [currentTheme, setCurrentTheme] = useState<string>(WHITE);
-  const { deleteDetails } = useUpdateLocation();
+  const { deleteDetails, resetUrl } = useUpdateLocation();
 
   const closeDetails = useCallback(() => {
     deleteDetails();
@@ -30,9 +29,6 @@ export function AppProvider(props: AppProviderProps) {
   const updatePages = useCallback((value: CalculatedPages) => {
     setPages((prev) => ({ ...prev, ...value }));
   }, []);
-  const resetUrl = useCallback(() => {
-    navigate(APP_ROUTES.home, { replace: true });
-  }, [navigate]);
   const updateQuery = useCallback((value: string) => {
     setQuery(value);
   }, []);

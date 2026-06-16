@@ -12,7 +12,7 @@ import {
 } from '../api/utils';
 import type { CharacterEpisode } from '../app-types';
 
-const TTL = import.meta.env.VITE_TTL;
+const TTL = Number(process.env.VITE_TTL) || 60;
 
 export const rickMortyApi = createApi({
   reducerPath: 'rickMortyApi',

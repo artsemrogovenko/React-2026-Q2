@@ -51,7 +51,7 @@ export function Home() {
 
   useEffect(() => {
     if (!page && !prevPage)
-      navigate(updateParam('page', DEFAULT_PAGE.toString()));
+      navigate.replace(updateParam('page', DEFAULT_PAGE.toString()));
   }, []);
 
   useEffect(() => {

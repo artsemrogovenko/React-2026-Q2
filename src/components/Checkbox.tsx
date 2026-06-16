@@ -3,9 +3,6 @@ import type { CheckboxProps } from './components-types';
 export function Checkbox(props: CheckboxProps) {
   const { isChecked, onChange } = props;
 
-  const handler = () => {
-    onChange();
-  };
   return (
     <div
       className="flex w-full e-8 gap-2 uppercase"
@@ -15,7 +12,7 @@ export function Checkbox(props: CheckboxProps) {
         className=" size-5 items-center"
         data-testid="mark-favorite"
         type="checkbox"
-        onChange={handler}
+        onChange={onChange}
         checked={isChecked}
       />
       {isChecked ? 'in favorites' : 'add to favorites'}

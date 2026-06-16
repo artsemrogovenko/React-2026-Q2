@@ -1,5 +1,7 @@
 import { AppTitle } from './AppTitle';
-import { NavLink } from 'react-router';
+import Link from 'next/link';
+import { APP_ROUTES } from '../constants.ts';
+
 import { ThemeSwitch } from './ThemeSwitch';
 
 export function Header() {
@@ -10,9 +12,9 @@ export function Header() {
     >
       <AppTitle />
       <ThemeSwitch />
-      <NavLink to="/about" className="uppercase text-2xl  ">
+      <Link href={`${APP_ROUTES.about}`} className="uppercase text-2xl  ">
         about
-      </NavLink>
+      </Link>
     </div>
   );
 }

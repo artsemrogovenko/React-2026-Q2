@@ -1,7 +1,6 @@
 import { stopEvent } from '../api/utils';
 import type { CharacterCardProps } from './components-types';
 import { useAppDispatch, useUpdateLocation } from '../hooks/hooks';
-import { useNavigate } from 'react-router';
 import { useSelector } from 'react-redux';
 import { hasSelected, toggle } from '../store/favorites-slice';
 import type { RootState } from '../store/store';
@@ -11,19 +10,17 @@ import { AppContext } from '../constants';
 
 export function CharacterCard(props: CharacterCardProps) {
   const { image, name, species, id } = props.character;
-  const { updateParam } = useUpdateLocation();
-  const navigate = useNavigate();
+  const { updateParam, navigate } = useUpdateLocation();
   const isSelected = useSelector((state: RootState) => hasSelected(state)(id));
   const dispatch = useAppDispatch();
 
-  const handleToggle = () => {
+  const handleToggle = () =>
     dispatch(toggle({ id: id, value: props.character }));
-  };
 
   const getDetails = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     stopEvent(e);
     const url = updateParam('details', id.toString());
-    navigate(url, { replace: true });
+    navigate.push(url);
   };
   const context = useContext(AppContext);
   const isDefaultTheme = context.isDefaultTheme;

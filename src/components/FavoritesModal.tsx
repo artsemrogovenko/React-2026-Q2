@@ -1,3 +1,4 @@
+'use client';
 import { useContext, useRef } from 'react';
 import { AppContext } from '../constants';
 import { useAppDispatch, useAppSelector } from '../hooks/hooks';
@@ -41,16 +42,8 @@ export function FavoritesModal() {
         {count} items
         <br /> selected
       </span>
-      <MyButton
-        text="Unselect all"
-        onClick={unselect}
-        className={`m-0  ${bgStyle}`}
-      />
-      <MyButton
-        text="Download"
-        onClick={download}
-        className={`m-0 ${bgStyle}`}
-      />
+      <MyButton text="Unselect all" onClick={unselect} className={`m-0`} />
+      <MyButton text="Download" onClick={download} className={`m-0`} />
       <a ref={link} target={'_blank'} className="hidden" />
     </div>
   );

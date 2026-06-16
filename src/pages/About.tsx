@@ -1,5 +1,6 @@
 import student from '../assets/rs-school.d8af85c6.webp';
 import { ToHomepageButton } from '../components/ToHomepageButton';
+import Image from 'next/image';
 
 export function About() {
   return (
@@ -17,7 +18,7 @@ export function About() {
         className="flex flex-col stre rounded-full size-[200px] bg-amber-200  text-3xl  "
         rel="noreferrer"
       >
-        <img
+        <Image
           src={student}
           alt="student"
           className="size-full size-min-[40px]"

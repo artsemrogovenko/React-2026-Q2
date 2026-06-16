@@ -1,14 +1,15 @@
+'use client';
 import { useCallback, useMemo, useState } from 'react';
 import type { ApiResponse } from 'rickmortyapi';
 import { APP_ROUTES, FETCH_ERR_MSG } from '../constants';
 import type { AppStateType } from '../app-types';
-import { useNavigate, useSearchParams } from 'react-router';
 import {
   type TypedUseSelectorHook,
   useDispatch,
   useSelector,
 } from 'react-redux';
 import type { AppDispatch, RootState } from '../store/store';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
@@ -39,34 +40,39 @@ export function useLocalStorage(key: string, initialValue: string) {
   return [storeValue, setStoreValue] as const;
 }
 export function useUpdateLocation() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const navigate = useRouter();
+  const searchParams = useSearchParams();
   const params = useMemo(() => {
+    if (!searchParams) {
+      return { page: null, details: null };
+    }
     return {
-      page: searchParams.get('page') || null,
-      details: searchParams.get('details') || null,
-      name: searchParams.get('name') || null,
+      page: searchParams.get('page') ?? null,
+      details: searchParams.get('details') ?? null,
+      name: searchParams.get('name') ?? null,
     };
   }, [searchParams]);
 
   const updateParam = (param: string, value: string): string => {
+    if (!searchParams) return '';
     const copyParams = new URLSearchParams(searchParams);
     copyParams.set(param, value);
     return `?${copyParams.toString()}`;
   };
 
   const removeParam = (param: string): string => {
+    if (!searchParams) return '';
     const copyParams = new URLSearchParams(searchParams);
     copyParams.delete(param);
     return `?${copyParams.toString()}`;
   };
 
   const deleteDetails = () => {
-    navigate(removeParam('details'));
+    navigate.replace(removeParam('details'));
   };
 
   const resetUrl = () => {
-    navigate(APP_ROUTES.home);
+    navigate.replace(APP_ROUTES.home);
   };
 
   return {

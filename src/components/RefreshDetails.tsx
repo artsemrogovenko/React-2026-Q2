@@ -1,6 +1,8 @@
 import { useDispatch } from 'react-redux';
 import { rickMortyApi } from '../services/rickMorty';
 import { MyButton } from './MyButton';
+import { useContext } from 'react';
+import { AppContext } from '../constants';
 
 export function RefreshDetails({
   characterId,
@@ -23,9 +25,11 @@ export function RefreshDetails({
       ])
     );
   };
+  const context = useContext(AppContext);
+  const textStyle = !context.isDefaultTheme ? 'text-white' : 'text-black';
 
   return (
-    <div className="flex gap-2">
+    <div className={`flex gap-2 ${textStyle}`}>
       <MyButton
         text={'Refresh Details'}
         onClick={handleDetails}

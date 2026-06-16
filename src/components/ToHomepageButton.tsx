@@ -4,9 +4,7 @@ import { useUpdateLocation } from '../hooks/hooks';
 
 export const ToHomepageButton = (props: ToHomepageProps) => {
   const { resetUrl } = useUpdateLocation();
-  const handleClick = () => {
-    resetUrl();
-  };
+  const handleClick = props.handler ? props.handler : () => resetUrl();
 
   return (
     <MyButton
