@@ -48,3 +48,4 @@ export const APP_ROUTES = {
 export const BLACK = '#000000';
 export const WHITE = '#ffffff';
 export const DARK = '#2c2d32';
+export const SIZE_IMG = 500;

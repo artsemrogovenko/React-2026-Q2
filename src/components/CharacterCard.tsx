@@ -6,7 +6,8 @@ import { hasSelected, toggle } from '../store/favorites-slice';
 import type { RootState } from '../store/store';
 import { Checkbox } from './Checkbox';
 import { useContext } from 'react';
-import { AppContext } from '../constants';
+import { AppContext, SIZE_IMG } from '../constants';
+import Image from 'next/image';
 
 export function CharacterCard(props: CharacterCardProps) {
   const { image, name, species, id } = props.character;
@@ -34,10 +35,13 @@ export function CharacterCard(props: CharacterCardProps) {
       data-testid="character-card"
       className={`w-[230px] h-min-[310px] ${themeStyle} p-4 rounded-lg shadow-md hover:cursor-pointer hover:bg-amber-200`}
     >
-      <img
+      <Image
         src={image}
         alt={name}
         className="w-full h-48 object-cover rounded-t-lg"
+        width={SIZE_IMG}
+        height={SIZE_IMG}
+        loading="eager"
       />
       <div className="p-4">
         <h3 className="text-lg font-bold">{name}</h3>
