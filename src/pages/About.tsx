@@ -1,4 +1,4 @@
-import student from '../assets/rs-school.d8af85c6.webp';
+import student from '../../public/rs-school.d8af85c6.webp';
 import { ToHomepageButton } from '../components/ToHomepageButton';
 import Image from 'next/image';
 
