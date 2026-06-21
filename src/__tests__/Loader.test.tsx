@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import '@testing-library/jest-dom';
-import { MySpinner } from '../components/Loader';
+import { MySpinner } from '../components/components/Loader';
 
 test('Display image and text, default size', () => {
   render(<MySpinner />);

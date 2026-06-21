@@ -1,10 +1,10 @@
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
-import { ThemeSwitch } from '../components/ThemeSwitch';
+import { ThemeSwitch } from '../components/components/ThemeSwitch';
 import { Wrapper } from './__mock__/wrapper';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { BLACK, WHITE } from '../constants';
+import { BLACK, WHITE } from '../components/constants.ts';
 
 vi.mock('../utils', () => ({
   stopEvent: vi.fn(),

@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+
 export default function Error({
   error,
   reset,
@@ -20,7 +21,7 @@ export default function Error({
         onClick={reset}
         className="ml-2 px-2 py-1 bg-red-100 hover:bg-red-200 rounded"
       >
-        ОК
+        {t('retry')}
       </button>
     </div>
   );

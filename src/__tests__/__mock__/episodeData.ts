@@ -1,4 +1,4 @@
-import type { CharacterEpisode } from '../../app-types';
+import type { CharacterEpisode } from '../../components/app-types.ts';
 
 export const episodesResponse: CharacterEpisode[] = [
   {

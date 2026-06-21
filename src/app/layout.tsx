@@ -1,24 +1,11 @@
-import type { Metadata } from 'next';
-import '../index.css';
+import '../components/App.css';
+import '../components/index.css';
+import { NextIntlClientProvider } from 'next-intl';
 
-export const metadata: Metadata = {
-  title: 'Rick and Morty',
-  description: 'Next.js. Server Side Rendering',
-  icons: {
-    icon: '/vite.svg',
-  },
+type Props = {
+  children: React.ReactNode;
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <body>
-        <div id="root">{children}</div>
-      </body>
-    </html>
-  );
+export default async function RootLayout({ children }: Props) {
+  return <NextIntlClientProvider>{children}</NextIntlClientProvider>;
 }

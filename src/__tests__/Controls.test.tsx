@@ -1,10 +1,10 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { beforeEach, expect, vi } from 'vitest';
 import '@testing-library/jest-dom';
-import { Controls } from '../controls/Controls';
+import { Controls } from '../components/controls/Controls';
 import userEvent from '@testing-library/user-event';
-import { useLocalStorage } from '../hooks/hooks';
-import { KEY_PREV_QUERY } from '../constants';
+import { useLocalStorage } from '../components/hooks/hooks';
+import { KEY_PREV_QUERY } from '../components/constants.ts';
 import { Wrapper } from './__mock__/wrapper';
 
 const { result } = renderHook(() => useLocalStorage(KEY_PREV_QUERY, ''));

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { ErrorBoundary } from '../components/ErrorBoundary';
-import { MySpinner } from '../components/Loader';
+import { ErrorBoundary } from '../components/components/ErrorBoundary';
+import { MySpinner } from '../components/components/Loader';
 import '@testing-library/jest-dom';
 import userEvent from '@testing-library/user-event';
 import { SimulateError } from './__mock__/SimulateError';

@@ -1,9 +1,9 @@
-import { ErrorBoundary } from '../../components/ErrorBoundary';
+import { ErrorBoundary } from '../../components/components/ErrorBoundary';
 import { BrowserRouter, MemoryRouter } from 'react-router';
-import { AppProvider } from '../../AppContext';
+import { AppProvider } from '../../components/AppContext.tsx';
 import type { ReactNode } from 'react';
 import { Provider } from 'react-redux';
-import { store as realstore, store } from '../../store/store';
+import { store as realstore, store } from '../../components/store/store';
 
 export const Wrapper = ({
   children,

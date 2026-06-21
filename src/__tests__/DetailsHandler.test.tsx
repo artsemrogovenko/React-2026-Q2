@@ -2,18 +2,18 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { vi } from 'vitest';
-import * as utils from '../api/utils.ts';
-import { NOT_FOUND_DETAIL, SUCCESS } from '../constants';
-import { DetailsHandler } from '../details/DetailsHandler';
+import * as utils from '../components/api/utils.ts';
+import { NOT_FOUND_DETAIL, SUCCESS } from '../components/constants.ts';
+import { DetailsHandler } from '../components/details/DetailsHandler';
 import { charactersResponse } from './__mock__/charactersData.ts';
 import { episodesResponse } from './__mock__/episodeData.ts';
 import { RenderWithContext } from './__mock__/wrapper.tsx';
 import { configureStore } from '@reduxjs/toolkit';
-import { rickMortyApi } from '../services/rickMorty.ts';
-import favoritesSlice from '../store/favorites-slice.ts';
-import { getEpisodeDetails } from '../api/utils.ts';
+import { rickMortyApi } from '../components/services/rickMorty.ts';
+import favoritesSlice from '../components/store/favorites-slice.ts';
+import { getEpisodeDetails } from '../components/api/utils.ts';
 import type { Character } from 'rickmortyapi';
-import { store } from '../store/store.ts';
+import { store } from '../components/store/store.ts';
 
 vi.mock('utils', () => ({
   requestCharacter: vi.fn(),

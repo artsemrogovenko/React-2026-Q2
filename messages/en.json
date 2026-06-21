@@ -2,5 +2,21 @@
   "Error": {
     "title": "Error:",
     "retry": "Retry"
+  },
+  "NotFound": {
+    "default_reason": "page not found"
+  },
+  "AboutPage": {
+    "title": "Author:",
+    "author": "Artsem Rogovenko"
+  },
+
+  "ToHomepage": {
+    "message": "back to homepage"
+  },
+  "Header": {
+    "message": "switch theme",
+    "about": "about",
+    "title": "Rick and Morty App"
   }
 }
