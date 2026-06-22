@@ -6,11 +6,20 @@
   "NotFound": {
     "default_reason": "page not found"
   },
+  "Checkbox": {
+    "in-favorites": "in favorites",
+    "add-to-favorites": "add to favorites"
+  },
+  "Favorites": {
+    "items": "items",
+    "selected": "selected",
+    "download": "Download",
+    "unselect": "Unselect All"
+  },
   "AboutPage": {
     "title": "Author:",
     "author": "Artsem Rogovenko"
   },
-
   "ToHomepage": {
     "message": "back to homepage"
   },

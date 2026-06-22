@@ -21,7 +21,7 @@ const nextConfig = {
   },
   turbopack: {},
   transpilePackages: [],
-  experimental: {},
+  experimental: { serverActions: true},
   images: {
     unoptimized: true,
     remotePatterns: [

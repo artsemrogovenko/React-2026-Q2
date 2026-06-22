@@ -6,6 +6,16 @@
   "NotFound": {
     "default_reason": "страница не найдена"
   },
+  "Checkbox": {
+    "in-favorites": "в избранном",
+    "add-to-favorites": "в избранное"
+  },
+  "Favorites": {
+    "items": "элемента",
+    "selected": "выбрано",
+    "download": "Cкачать",
+    "unselect": "Отменить выбор"
+  },
   "AboutPage": {
     "title": "Автор:",
     "author": "Артем Роговенко"
