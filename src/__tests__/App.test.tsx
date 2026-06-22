@@ -9,7 +9,6 @@ import {
   KEY_PREV_QUERY,
   SUCCESS,
 } from '../components/constants.ts';
-import { AppRoutes } from '../routes/AppRoutes';
 import {
   rickMortyApi,
   useGetCharactersQuery,
@@ -17,6 +16,7 @@ import {
 import { store } from '../components/store/store';
 import { charactersResponse } from './__mock__/charactersData';
 import { Wrapper } from './__mock__/wrapper';
+import App from '../components/App.tsx';
 
 vi.mock('../api/utils', async (importOriginal) => {
   const actual =
@@ -93,8 +93,8 @@ describe('App mocking', async () => {
 
       await act(async () => {
         render(
-          <Wrapper basename="/">
-            <AppRoutes />
+          <Wrapper>
+            <App />
           </Wrapper>
         );
       });
@@ -137,8 +137,8 @@ describe('App mocking', async () => {
       });
       await act(async () => {
         render(
-          <Wrapper basename="/">
-            <AppRoutes />
+          <Wrapper>
+            <App />
           </Wrapper>
         );
       });
@@ -202,8 +202,8 @@ describe('Checking general functionality', () => {
     });
     await act(async () => {
       render(
-        <Wrapper basename="/">
-          <AppRoutes />
+        <Wrapper>
+          <App />
         </Wrapper>
       );
     });
@@ -235,7 +235,7 @@ describe('Checking general functionality', () => {
   });
 
   test('Test refresh button', async () => {
-    // const dispatchSpy = vi.spyOn(store, 'dispatch');
+    const dispatchSpy = vi.spyOn(store, 'dispatch');
 
     const refreshButtons = screen.getAllByTestId('refresh-page');
     expect(refreshButtons.length).toBeGreaterThan(0);
@@ -243,11 +243,11 @@ describe('Checking general functionality', () => {
       refreshButtons[0].click();
     });
     await waitFor(() => {
-      // expect(dispatchSpy).toHaveBeenCalledWith(
-      //   rickMortyApi.util.invalidateTags([
-      //     { type: 'Characters', id: JSON.stringify(mockSearchParams) },
-      //   ])
-      // );
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        rickMortyApi.util.invalidateTags([
+          { type: 'Characters', id: JSON.stringify(mockSearchParams) },
+        ])
+      );
       expect(useGetCharactersQuery).toHaveBeenCalledTimes(2);
     });
   });

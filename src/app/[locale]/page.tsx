@@ -1,5 +1,6 @@
 import '../../components/index.css';
 import { ClientOnly } from './client.tsx';
+
 export function generateStaticParams() {
   return [{ slug: [] }, { slug: ['about'] }, { slug: ['details'] }];
 }

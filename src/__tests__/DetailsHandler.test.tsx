@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { vi } from 'vitest';
 import * as utils from '../components/api/utils.ts';
+import { getEpisodeDetails } from '../components/api/utils.ts';
 import { NOT_FOUND_DETAIL, SUCCESS } from '../components/constants.ts';
 import { DetailsHandler } from '../components/details/DetailsHandler';
 import { charactersResponse } from './__mock__/charactersData.ts';
@@ -11,7 +12,6 @@ import { RenderWithContext } from './__mock__/wrapper.tsx';
 import { configureStore } from '@reduxjs/toolkit';
 import { rickMortyApi } from '../components/services/rickMorty.ts';
 import favoritesSlice from '../components/store/favorites-slice.ts';
-import { getEpisodeDetails } from '../components/api/utils.ts';
 import type { Character } from 'rickmortyapi';
 import { store } from '../components/store/store.ts';
 

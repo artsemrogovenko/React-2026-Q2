@@ -4,6 +4,7 @@ import { APP_ROUTES } from '../constants.ts';
 
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { useTranslations } from 'next-intl';
+import { LangSwitch } from './LangSwitch.tsx';
 
 export function Header() {
   const pathname = usePathname();
@@ -15,6 +16,7 @@ export function Header() {
       data-testid="header"
     >
       <AppTitle text={t('title')} />
+      <LangSwitch />
       <ThemeSwitch />
       {!isAbout && (
         <Link href={`${APP_ROUTES.about}`} className="uppercase text-2xl  ">

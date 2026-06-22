@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
-
+import '../../components/index.css';
+import '../../components/App.css';
 import { notFound } from 'next/navigation';
 import App from '../../components/App.tsx';
 import { AppProvider } from '../../components/AppContext.tsx';

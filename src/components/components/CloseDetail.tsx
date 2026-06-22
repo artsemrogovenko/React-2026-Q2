@@ -3,6 +3,7 @@ import { stopEvent } from '../api/utils.ts';
 import { useUpdateLocation } from '../hooks/hooks.ts';
 import { useContext } from 'react';
 import { AppContext } from '../constants.ts';
+import { useTranslations } from 'next-intl';
 
 export const CloseDetail = () => {
   const { deleteDetails } = useUpdateLocation();
@@ -14,9 +15,11 @@ export const CloseDetail = () => {
     stopEvent(e);
     deleteDetails();
   };
+  const t = useTranslations('Details');
+
   return (
     <MyButton
-      text="Close"
+      text={t('close')}
       onClick={handleClick}
       style={`font-bold ${themeStyle}`}
     />

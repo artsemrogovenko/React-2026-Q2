@@ -7,6 +7,7 @@ import { useLocalStorage, useUpdateLocation } from '../hooks/hooks.ts';
 import { PageIndicator } from './PageIndicator.tsx';
 import { useDispatch } from 'react-redux';
 import { rickMortyApi } from '../services/rickMorty.ts';
+import { useTranslations } from 'next-intl';
 
 export function Pagination(props: PaginationProps) {
   const { isVisible, searchParams } = props;
@@ -65,6 +66,9 @@ export function Pagination(props: PaginationProps) {
     navigate.push(url);
   };
   const pageCurrent = page ? page : searchParams.page.toString();
+
+  const t = useTranslations('Pagination');
+
   return (
     <div
       className={
@@ -73,19 +77,19 @@ export function Pagination(props: PaginationProps) {
       onClick={stopEvent}
     >
       <MyButton
-        text="Refresh"
+        text={t('refresh-page')}
         onClick={handleUpdate}
         data-testid="refresh-page"
       />
       <MyButton
-        text="Prev"
+        text={t('prev')}
         isDisabled={isDisabledPrev}
         style={isDisabledPrev ? 'opacity-50 cursor-not-allowed hidden' : ''}
         onClick={(e) => handleStep(e, 'Prev')}
       />
       <PageIndicator text={pageCurrent} />
       <MyButton
-        text="Next"
+        text={t('next')}
         isDisabled={isDisabledNext}
         style={isDisabledNext ? 'opacity-50 cursor-not-allowed hidden' : ''}
         onClick={(e) => handleStep(e, 'Next')}

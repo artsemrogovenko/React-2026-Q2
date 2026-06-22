@@ -4,7 +4,10 @@
     "retry": "Retry"
   },
   "NotFound": {
-    "default_reason": "page not found"
+    "default_reason": "page not found",
+    "details": "Failed to get character more details",
+    "characters": "No characters found",
+    "fetch": "Network error"
   },
   "Checkbox": {
     "in-favorites": "in favorites",
@@ -27,5 +30,22 @@
     "message": "switch theme",
     "about": "about",
     "title": "Rick and Morty App"
+  },
+  "Details": {
+    "type": "Type",
+    "seen-in": "Seen in:",
+    "episodes": "Episodes:",
+    "close": "Close",
+    "refresh-details": "Refresh Details",
+    "refresh-episodes": "Refresh episodes"
+  },
+  "Search": {
+    "search-input-field": "Put name character here..",
+    "submit": "Search"
+  },
+  "Pagination": {
+    "next": "Next",
+    "prev": "Prev",
+    "refresh-page": "Refresh cache"
   }
 }

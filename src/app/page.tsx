@@ -1,4 +1,4 @@
-import '../../components/index.css';
+import '../components/index.css';
 import { ClientOnly } from './[locale]/client.tsx';
 
 export function generateStaticParams() {

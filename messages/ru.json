@@ -4,7 +4,10 @@
     "retry": "Повторить"
   },
   "NotFound": {
-    "default_reason": "страница не найдена"
+    "default_reason": "страница не найдена",
+    "details": "Не удалось получить информацию",
+    "characters": "Персонажи не найдены",
+    "fetch": "Ошибка сети"
   },
   "Checkbox": {
     "in-favorites": "в избранном",
@@ -27,5 +30,22 @@
     "message": "сменить тему",
     "about": "о приложении",
     "title": "Приложение Рик и Морти"
+  },
+  "Details": {
+    "type": "Тип",
+    "seen-in": "Замечен в:",
+    "episodes": "Эпизоды:",
+    "close": "Закрыть",
+    "refresh-details": "Обновить детали",
+    "refresh-episodes": "Обновить эпизоды"
+  },
+  "Search": {
+    "search-input-field": "Введите имя персонажа здесь..",
+    "submit": "Поиск"
+  },
+  "Pagination": {
+    "next": "След.",
+    "prev": "Пред.",
+    "refresh-page": "Обновить кэш"
   }
 }

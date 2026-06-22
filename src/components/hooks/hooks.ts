@@ -9,7 +9,8 @@ import {
   useSelector,
 } from 'react-redux';
 import type { AppDispatch, RootState } from '../store/store.ts';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '../../i18n/navigation.ts';
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
