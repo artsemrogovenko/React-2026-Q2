@@ -6,9 +6,19 @@ import react from 'eslint-plugin-react';
 import tseslint from 'typescript-eslint';
 import eslintPluginPrettier from 'eslint-plugin-prettier/recommended';
 import reactCompiler from 'eslint-plugin-react-compiler';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextPlugin from '@next/eslint-plugin-next';
 
-export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules'] },
+export default defineConfig([
+  globalIgnores([
+    'dist',
+    'coverage',
+    'node_modules',
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+  ]),
   {
     extends: [
       js.configs.recommended,
@@ -41,5 +51,14 @@ export default tseslint.config(
         version: 'detect',
       },
     },
-  }
-);
+  },
+  {
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    plugins: {
+      '@next/next': nextPlugin,
+    },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+    },
+  },
+]);

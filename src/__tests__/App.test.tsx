@@ -3,17 +3,24 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ApiResponse, Character, Info } from 'rickmortyapi';
 import { beforeEach, describe, expect, vi } from 'vitest';
-import { requestCharacter } from '../api/utils';
-import { DEFAULT_PAGE, KEY_PREV_QUERY, SUCCESS } from '../constants';
-import { AppRoutes } from '../routes/AppRoutes';
-import { rickMortyApi, useGetCharactersQuery } from '../services/rickMorty';
-// import { store } from '../store/store';
+import { requestCharacter } from '../components/api/utils';
+import {
+  DEFAULT_PAGE,
+  KEY_PREV_QUERY,
+  SUCCESS,
+} from '../components/constants.ts';
+import {
+  rickMortyApi,
+  useGetCharactersQuery,
+} from '../components/services/rickMorty';
+import { store } from '../components/store/store';
 import { charactersResponse } from './__mock__/charactersData';
 import { Wrapper } from './__mock__/wrapper';
-import { store } from '../store/store.ts';
+import App from '../components/App.tsx';
 
 vi.mock('../api/utils', async (importOriginal) => {
-  const actual = (await importOriginal()) as typeof import('../api/utils');
+  const actual =
+    (await importOriginal()) as typeof import('../components/api/utils');
   return {
     ...actual,
     requestCharacter: vi.fn(),
@@ -22,7 +29,7 @@ vi.mock('../api/utils', async (importOriginal) => {
 
 vi.mock('../services/rickMorty', async (importOriginal) => {
   const actual =
-    (await importOriginal()) as typeof import('../services/rickMorty');
+    (await importOriginal()) as typeof import('../components/services/rickMorty');
   return {
     ...actual,
     useGetCharactersQuery: vi.fn(),
@@ -70,7 +77,9 @@ describe('App mocking', async () => {
 
     beforeEach(async () => {
       vi.clearAllMocks();
-      const { useGetCharactersQuery } = await import('../services/rickMorty');
+      const { useGetCharactersQuery } = await import(
+        '../components/services/rickMorty'
+      );
 
       store.dispatch(rickMortyApi.util.resetApiState());
       vi.mocked(getPrevQuery).mockReturnValue('gobo');
@@ -84,8 +93,8 @@ describe('App mocking', async () => {
 
       await act(async () => {
         render(
-          <Wrapper basename="/">
-            <AppRoutes />
+          <Wrapper>
+            <App />
           </Wrapper>
         );
       });
@@ -112,7 +121,9 @@ describe('App mocking', async () => {
   describe('App interaction', async () => {
     beforeEach(async () => {
       vi.clearAllMocks();
-      const { useGetCharactersQuery } = await import('../services/rickMorty');
+      const { useGetCharactersQuery } = await import(
+        '../components/services/rickMorty'
+      );
       store.dispatch(rickMortyApi.util.resetApiState());
 
       vi.mocked(getPrevQuery).mockReturnValue('');
@@ -126,8 +137,8 @@ describe('App mocking', async () => {
       });
       await act(async () => {
         render(
-          <Wrapper basename="/">
-            <AppRoutes />
+          <Wrapper>
+            <App />
           </Wrapper>
         );
       });
@@ -176,7 +187,9 @@ describe('Checking general functionality', () => {
   });
   beforeEach(async () => {
     vi.clearAllMocks();
-    const { useGetCharactersQuery } = await import('../services/rickMorty');
+    const { useGetCharactersQuery } = await import(
+      '../components/services/rickMorty'
+    );
 
     localStorage.setItem(KEY_PREV_QUERY, mockSearchParams.name);
     vi.mocked(requestCharacter).mockResolvedValue(mockResponse);
@@ -189,8 +202,8 @@ describe('Checking general functionality', () => {
     });
     await act(async () => {
       render(
-        <Wrapper basename="/">
-          <AppRoutes />
+        <Wrapper>
+          <App />
         </Wrapper>
       );
     });
@@ -222,7 +235,7 @@ describe('Checking general functionality', () => {
   });
 
   test('Test refresh button', async () => {
-    // const dispatchSpy = vi.spyOn(store, 'dispatch');
+    const dispatchSpy = vi.spyOn(store, 'dispatch');
 
     const refreshButtons = screen.getAllByTestId('refresh-page');
     expect(refreshButtons.length).toBeGreaterThan(0);
@@ -230,11 +243,11 @@ describe('Checking general functionality', () => {
       refreshButtons[0].click();
     });
     await waitFor(() => {
-      // expect(dispatchSpy).toHaveBeenCalledWith(
-      //   rickMortyApi.util.invalidateTags([
-      //     { type: 'Characters', id: JSON.stringify(mockSearchParams) },
-      //   ])
-      // );
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        rickMortyApi.util.invalidateTags([
+          { type: 'Characters', id: JSON.stringify(mockSearchParams) },
+        ])
+      );
       expect(useGetCharactersQuery).toHaveBeenCalledTimes(2);
     });
   });

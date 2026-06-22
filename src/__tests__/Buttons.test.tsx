@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { ToHomepageButton } from '../components/ToHomepageButton';
-import { APP_ROUTES } from '../constants';
+import { ToHomepageButton } from '../components/components/ToHomepageButton';
+import { APP_ROUTES } from '../components/constants.ts';
 import { Wrapper } from './__mock__/wrapper';
 import { vi } from 'vitest';
 import userEvent from '@testing-library/user-event';

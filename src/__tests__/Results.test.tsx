@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { ResultsHandler } from '../results/ResultsHandler';
+import { ResultsHandler } from '../components/results/ResultsHandler';
 import '@testing-library/jest-dom';
 import { charactersResponse } from './__mock__/charactersData';
 import { Wrapper } from './__mock__/wrapper';

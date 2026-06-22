@@ -1,4 +1,4 @@
-import { CharacterCard } from '../components/CharacterCard';
+import { CharacterCard } from '../components/components/CharacterCard';
 import type { Character } from 'rickmortyapi';
 import { expect, test } from 'vitest';
 import { charactersResponse } from './__mock__/charactersData';

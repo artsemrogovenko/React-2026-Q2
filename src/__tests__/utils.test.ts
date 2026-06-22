@@ -5,14 +5,14 @@ import {
   getCharacterDetails,
   requestCharacter,
   showEpisodesNames,
-} from '../api/utils';
+} from '../components/api/utils';
 import {
   API_URL,
   FETCH_ERR_MSG,
   KEY_PREV_QUERY,
   NOT_FOUND,
   SUCCESS,
-} from '../constants';
+} from '../components/constants.ts';
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import {
@@ -23,7 +23,7 @@ import {
 } from './__mock__/charactersData';
 import type { ApiResponse, Character } from 'rickmortyapi';
 import { episodesResponse } from './__mock__/episodeData';
-import { useLocalStorage, useRequest } from '../hooks/hooks';
+import { useLocalStorage, useRequest } from '../components/hooks/hooks';
 
 const character = charactersResponse.results?.[0] as Character;
 const mockCharacter: ApiResponse<Character> = {

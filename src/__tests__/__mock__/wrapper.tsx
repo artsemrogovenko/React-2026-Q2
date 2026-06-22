@@ -1,25 +1,17 @@
-import { ErrorBoundary } from '../../components/ErrorBoundary';
-import { BrowserRouter, MemoryRouter } from 'react-router';
-import { AppProvider } from '../../AppContext';
+import { ErrorBoundary } from '../../components/components/ErrorBoundary';
+import { MemoryRouter } from 'react-router';
+import { AppProvider } from '../../components/AppContext.tsx';
 import type { ReactNode } from 'react';
 import { Provider } from 'react-redux';
-import { store as realstore, store } from '../../store/store';
+import { store as realstore } from '../../components/store/store';
+import messages from '../../../messages/en.json';
+import { NextIntlClientProvider } from 'next-intl';
 
-export const Wrapper = ({
-  children,
-  basename = '',
-}: {
-  children: ReactNode;
-  basename?: string;
-}) => (
+export const Wrapper = ({ children }: { children: ReactNode }) => (
   <ErrorBoundary>
-    <BrowserRouter basename={basename}>
-      <AppProvider>
-        <Provider store={store}>
-          <AppProvider>{children}</AppProvider>
-        </Provider>
-      </AppProvider>
-    </BrowserRouter>
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {children}
+    </NextIntlClientProvider>
   </ErrorBoundary>
 );
 

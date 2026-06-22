@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { Wrapper } from './__mock__/wrapper';
 import '@testing-library/jest-dom/vitest';
-import { About } from '../pages/About';
+import About from '../app/[locale]/about/page.tsx';
 
 describe('About page', () => {
   beforeEach(() => {
     render(
       <Wrapper>
-        <About />
+        <About params={Promise.resolve({ locale: 'en' })} />
       </Wrapper>
     );
   });
